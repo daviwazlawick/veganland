@@ -15,7 +15,7 @@ import { ALLERGIES } from '../constants/allergies';
 import { apiGetMe, apiAdminHandoff } from '../services/apiService';
 import { useReferral } from '../context/ReferralContext';
 import { useNutrition } from '../context/NutritionContext';
-import { HIDE_REFERRAL, HIDE_PHOTO_BODY_ANALYSIS } from '../constants/features';
+import { HIDE_REFERRAL } from '../constants/features';
 import { PremiumIcon, BrandName } from '../components/ui';
 import { font } from '../theme/type';
 
@@ -266,17 +266,6 @@ export default function ProfileScreen({ navigation }) {
               label={t(language, 'home.recent_scans')}
               value={scanHistory.length > 0 ? String(scanHistory.length) : undefined}
               onPress={() => navigation.navigate('History')}
-            />
-          </View>
-        )}
-
-        {/* Análise corporal por foto: antes era uma linha perdida em Conta, ao lado dos Termos. */}
-        {isNovaQI && !HIDE_PHOTO_BODY_ANALYSIS && (
-          <View style={[s.card, { marginTop: 10 }]}>
-            <Row
-              icon="body-outline"
-              label={t(language, 'body_analysis_screen.header_title')}
-              onPress={() => navigation.navigate('BodyAnalysis')}
             />
           </View>
         )}

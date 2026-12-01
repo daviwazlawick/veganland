@@ -12,7 +12,6 @@ import { t, localeFor } from '../i18n';
 import { Colors } from '../constants/colors';
 import ImportPlanButton from '../components/ImportPlanButton';
 import Brand from '../brand';
-import { HIDE_PHOTO_BODY_ANALYSIS } from '../constants/features';
 import { computeBodyAnalysis, buildMeasures, scoreLevel } from '../utils/bodyScore';
 
 const SEXES = ['male', 'female', 'other'];
@@ -418,26 +417,6 @@ export default function EditPersonalScreen({ navigation }) {
           {/* ── Body Measurements ── */}
           <Text style={styles.sectionDivider}>{t(language, 'measurements.title')}</Text>
 
-          {/* Photo-analysis suggestion — pushes users to the automatic pipeline
-              before they type 9 fields manually. Any measure they don't like
-              is still editable one-by-one below. */}
-          {IS_NOVAQI && !HIDE_PHOTO_BODY_ANALYSIS && (
-            <TouchableOpacity
-              style={styles.baSuggest}
-              onPress={() => navigation.navigate('VideoAnalysis')}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="body-outline" size={26} color={Colors.primary} style={styles.baSuggestIcon} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.baSuggestTitle}>{tr('photo_suggest_title')}</Text>
-                <Text style={styles.baSuggestText}>
-                  {tr('photo_suggest_text')}
-                </Text>
-              </View>
-              <Text style={styles.baSuggestArrow}>›</Text>
-            </TouchableOpacity>
-          )}
-
           <View style={styles.measureSubtitleRow}>
             <Text style={styles.measureSubtitle}>{t(language, 'measurements.subtitle')}</Text>
             {latest && (
@@ -769,16 +748,6 @@ const styles = StyleSheet.create({
   },
   baCardTitle: { fontSize: 12, fontWeight: '800', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
   baBfSource: { fontSize: 11, color: Colors.textMuted, fontStyle: 'italic', lineHeight: 15, marginTop: -6 },
-  baSuggest: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: (Colors.primary || '#7CB518') + '14',
-    borderRadius: 14, borderWidth: 1.5, borderColor: Colors.primary || '#7CB518',
-    paddingVertical: 12, paddingHorizontal: 14, marginBottom: 12,
-  },
-  baSuggestIcon: { fontSize: 26 },
-  baSuggestTitle: { fontSize: 14, fontWeight: '800', color: Colors.text, marginBottom: 2 },
-  baSuggestText: { fontSize: 12, color: Colors.textMuted, lineHeight: 16 },
-  baSuggestArrow: { fontSize: 24, color: Colors.primary || '#7CB518', fontWeight: '700' },
   baScoreRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   baScoreNum: { fontSize: 48, fontWeight: '900', lineHeight: 52 },
   baScoreDen: { fontSize: 18, color: Colors.textMuted, fontWeight: '600', paddingBottom: 6 },
