@@ -91,7 +91,7 @@ export default function TodayScreen({ navigation }) {
         ) : meal ? (
           <View style={s.next}>
             <Text style={s.nextLabel}>{t(language, 'today.now')} · {meal.time}</Text>
-            <Text style={s.nextTitle} numberOfLines={2}>{meal.name}{meal.items?.length ? `: ${meal.items.slice(0, 3).map(i => i.food).join(', ')}` : ''}</Text>
+            <Text style={s.nextTitle} numberOfLines={2}>{meal.name}</Text>
             <Text style={s.nextSub}>{meal.kcal} kcal{meal.protein_g ? ` · P ${Math.round(meal.protein_g)} g` : ''}</Text>
             <View style={s.nextRow}>
               <Pressable onPress={ate} disabled={busy} accessibilityRole="button" style={({ pressed }) => [s.btnGreen, { opacity: busy ? 0.6 : pressed ? 0.85 : 1 }]}>
