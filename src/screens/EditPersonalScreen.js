@@ -91,7 +91,12 @@ function formatDate(iso, language) {
   return new Date(iso).toLocaleDateString(localeFor(language), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export default function EditPersonalScreen({ navigation }) {
+export default function EditPersonalScreen({ navigation, route }) {
+  // section: 'profile' | 'body' | 'goals'. Sem section (outros chamadores) mostra e guarda tudo, como antes.
+  const section = route?.params?.section || null;
+  const showProfile = !section || section === 'profile';
+  const showBody = !section || section === 'body';
+  const showGoals = !section || section === 'goals';
   const { language, token, profile, saveProfile } = useApp();
   const { bodyProfile, saveBodyProfile, measurementsHistory, logMeasurements, goals, saveGoals, bodyMeasurements } = useNutrition();
   const insets = useSafeAreaInsets();
@@ -210,15 +215,15 @@ export default function EditPersonalScreen({ navigation }) {
     // Locale-safe: accept both comma and dot as decimal separator.
     const heightNum = parseFloat(String(height).replace(',', '.'));
     const weightNum = parseFloat(String(weight).replace(',', '.'));
-    if (height && (isNaN(heightNum) || heightNum < 50 || heightNum > 300)) {
+    if (showBody && height && (isNaN(heightNum) || heightNum < 50 || heightNum > 300)) {
       Alert.alert('', t(language, 'nutrition.body_height_error') || 'Height must be between 50 and 300 cm.'); return;
     }
-    if (weight && (isNaN(weightNum) || weightNum < 20 || weightNum > 500)) {
+    if (showBody && weight && (isNaN(weightNum) || weightNum < 20 || weightNum > 500)) {
       Alert.alert('', t(language, 'nutrition.body_weight_error') || 'Weight must be between 20 and 500 kg.'); return;
     }
     try {
-      await saveProfile({ ...profile, name: name.trim(), bio: bio.trim(), photoUri });
-      await saveBodyProfile({
+      if (showProfile) await saveProfile({ ...profile, name: name.trim(), bio: bio.trim(), photoUri });
+      if (showBody) await saveBodyProfile({
         sex: sex || null,
         birth_date: birthDate || null,
         height_cm: heightNum || null,
@@ -233,7 +238,7 @@ export default function EditPersonalScreen({ navigation }) {
         const v = parseFloat(measures[key]);
         if (!isNaN(v) && v > 0) { measureData[key] = v; hasMeasure = true; }
       });
-      if (hasMeasure) await logMeasurements(measureData);
+      if (showBody && hasMeasure) await logMeasurements(measureData);
       // Save goals if any field is filled
       const goalPayload = {};
       let hasGoal = false;
@@ -241,7 +246,7 @@ export default function EditPersonalScreen({ navigation }) {
         const v = parseFloat(goalValues[key]);
         if (!isNaN(v) && v > 0) { goalPayload[key] = v; hasGoal = true; }
       });
-      if (hasGoal) await saveGoals(goalPayload);
+      if (showGoals && hasGoal) await saveGoals(goalPayload);
       navigation.goBack();
     } catch (error) {
       console.warn('[EditPersonal] save failed:', error?.message);
@@ -264,13 +269,15 @@ export default function EditPersonalScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={Colors.accent} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t(language, 'personal.title')}</Text>
+        <Text style={styles.headerTitle}>{section === 'body' ? t(language, 'me.body') : section === 'goals' ? t(language, 'me.goals') : t(language, 'personal.title')}</Text>
         <View style={{ width: 44 }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
+          {showProfile && (
+          <>
           {/* ── Photo & Name ── */}
           <TouchableOpacity style={styles.avatarWrap} onPress={pickPhoto} activeOpacity={0.85}>
             {photoUri ? (
@@ -312,6 +319,11 @@ export default function EditPersonalScreen({ navigation }) {
             />
           </View>
 
+          </>
+          )}
+
+          {showBody && (
+          <>
           {/* ── Body Profile ── */}
           <Text style={styles.sectionDivider}>{t(language, 'nutrition.body_title')}</Text>
 
@@ -392,6 +404,11 @@ export default function EditPersonalScreen({ navigation }) {
             </View>
           )}
 
+          </>
+          )}
+
+          {showGoals && (
+          <>
           {/* ── Nutrition Goals ── */}
           <Text style={styles.sectionDivider}>{t(language, 'nutrition.goals_title')}</Text>
           <ImportPlanButton language={language} token={token} onExtracted={handleExtracted} style={{ width: '100%' }} />
@@ -414,6 +431,11 @@ export default function EditPersonalScreen({ navigation }) {
             ))}
           </View>
 
+          </>
+          )}
+
+          {showBody && (
+          <>
           {/* ── Body Measurements ── */}
           <Text style={styles.sectionDivider}>{t(language, 'measurements.title')}</Text>
 
@@ -618,6 +640,9 @@ export default function EditPersonalScreen({ navigation }) {
                 </View>
               ))}
             </View>
+          )}
+
+          </>
           )}
 
           <View style={{ height: 120 }} />

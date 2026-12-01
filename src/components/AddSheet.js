@@ -17,7 +17,7 @@ const ACTIONS = [
   { id: 'food', icon: 'search-outline', labelKey: 'add_sheet.food', go: ['NutritionDashboard', { openAddFood: true }] },
   { id: 'exercise', icon: 'barbell-outline', labelKey: 'add_sheet.exercise', go: ['ExerciseLog'] },
   { id: 'weight', icon: 'speedometer-outline', labelKey: 'add_sheet.weight', go: ['NutritionDashboard', { openWeight: true }] },
-  { id: 'measures', icon: 'body-outline', labelKey: 'add_sheet.measures', go: ['EditPersonal'] },
+  { id: 'measures', icon: 'body-outline', labelKey: 'add_sheet.measures', go: ['EditPersonal', { section: 'body' }] },
 ];
 
 export default function AddSheet({ visible, onClose }) {

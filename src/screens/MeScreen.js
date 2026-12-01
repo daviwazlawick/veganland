@@ -77,17 +77,18 @@ export default function MeScreen({ navigation }) {
   return (
     <View style={s.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-        <View style={s.headCard}>
+        <Pressable style={s.headCard} onPress={() => navigation.navigate('EditPersonal', { section: 'profile' })} accessibilityRole="button">
           <View style={s.avatar}><Text style={s.avatarText}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>
           <View style={{ flex: 1 }}>
             <Text style={s.name} numberOfLines={1}>{name}</Text>
             <Text style={s.sub} numberOfLines={1}>{planLabel}{renews ? ` · ${renews}` : ''}</Text>
           </View>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={C.muted} />
+        </Pressable>
 
         <Text style={s.group}>{t(language, 'me.group_you')}</Text>
         <ListGroup>
-          <ListRow icon="body-outline" label={t(language, 'me.body')} sub={bodySub} onPress={() => navigation.navigate('EditPersonal')} />
+          <ListRow icon="body-outline" label={t(language, 'me.body')} sub={bodySub} onPress={() => navigation.navigate('EditPersonal', { section: 'body' })} />
           <ListRow icon="flag-outline" label={t(language, 'me.goals')} sub={goalsSub} onPress={() => navigation.navigate('NutritionGoals')} />
           <ListRow icon="leaf-outline" label={t(language, 'me.diet')} sub={dietSub} onPress={() => navigation.navigate('ProfileSetup')} />
           <ListRow icon="sparkles-outline" label={t(language, 'me.my_plan')} sub={planSub} onPress={() => navigation.navigate('OnboardingV2', { edit: true })} />
