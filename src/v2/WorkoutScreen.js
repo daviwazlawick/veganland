@@ -19,7 +19,7 @@ const C = { bg: '#F1F3EF', card: '#FFFFFF', ink: '#17221B', muted: '#5F6E66', gr
 const topReps = reps => { const m = String(reps || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : null; };
 const fmtKg = v => (v == null ? '' : String(Number(v)).replace('.', ','));
 
-export default function WorkoutScreen() {
+export default function WorkoutScreen({ navigation }) {
   const { language } = useApp();
   const { token, demoMode } = useAuth();
   const T = s2(language);
@@ -57,7 +57,16 @@ export default function WorkoutScreen() {
   }
 
   if (loading) return <View style={[s.root, s.center]}><ActivityIndicator color={C.green} /></View>;
-  if (!workout) return <View style={[s.root, s.center]}><Text style={s.emptyTitle}>{T.workout.empty}</Text></View>;
+  if (!workout) {
+    return (
+      <View style={[s.root, s.center, { padding: 32 }]}>
+        <Text style={[s.emptyTitle, { textAlign: 'center' }]}>{T.workout.empty}</Text>
+        <Pressable style={s.cta} onPress={() => navigation.navigate('OnboardingV2', { edit: true })} accessibilityRole="button">
+          <Text style={s.ctaText}>{T.diet.makePlan}</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const sched = Array.isArray(workout.schedule) && workout.schedule.length === 7 ? workout.schedule : null;
   const doneDates = new Set(state.sessions.map(x => String(x.local_date).slice(0, 10)));
@@ -363,4 +372,6 @@ const s = StyleSheet.create({
   timerSkip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' },
   timerSkipText: { color: '#fff', fontSize: 14, ...font('bold') },
   emptyTitle: { fontSize: 20, color: C.ink, ...font('heading') },
+  cta: { backgroundColor: C.forest, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 28, marginTop: 18 },
+  ctaText: { color: '#fff', fontSize: 16, ...font('bold') },
 });
