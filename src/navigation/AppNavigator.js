@@ -45,6 +45,7 @@ import WorkoutScreen from '../v2/WorkoutScreen';
 import PlanScreen from '../v2/PlanScreen';
 import ProgressScreen from '../screens/ProgressScreen';
 import MeScreen from '../screens/MeScreen';
+import TodayScreen from '../screens/TodayScreen';
 import WalkthroughV2 from '../v2/WalkthroughV2';
 import { s2 } from '../v2/strings';
 import { PremiumIcon } from '../components/ui';
@@ -125,7 +126,7 @@ function MainTabs() {
     >
       <Tab.Screen
         name="Home"
-        component={HomeScreen}
+        component={isNovaQI ? TodayScreen : HomeScreen}
         options={{ tabBarLabel: t(language, isNovaQI ? 'nav.today' : 'home.tab_home') }}
       />
       <Tab.Screen
