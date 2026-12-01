@@ -19,7 +19,7 @@ import { useTween } from './anim';
 
 const C = { bg: '#F1F3EF', card: '#FFFFFF', ink: '#17221B', muted: '#5F6E66', green: '#16A75A', deep: '#0B7A3F', forest: '#0E1B14', amber: '#E8991C', amberBg: '#FCEFD2', rule: '#E3E8E2' };
 
-export default function DietPlanScreen({ navigation }) {
+export default function DietPlanScreen({ navigation, embedded }) {
   const { language } = useApp();
   const { token, demoMode } = useAuth();
   const T = s2(language);
@@ -76,14 +76,16 @@ export default function DietPlanScreen({ navigation }) {
   }
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-      <View style={s.topRow}>
-        <Text style={s.h1}>{T.diet.title}</Text>
-        <Pressable onPress={() => navigation.navigate('Diary')} style={s.pill} accessibilityRole="button">
-          <Ionicons name="book-outline" size={16} color={C.ink} />
-          <Text style={s.pillText}>{T.diet.diary}</Text>
-        </Pressable>
-      </View>
+    <ScrollView style={s.root} contentContainerStyle={{ paddingTop: embedded ? 8 : insets.top + 16, paddingBottom: 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+      {!embedded && (
+        <View style={s.topRow}>
+          <Text style={s.h1}>{T.diet.title}</Text>
+          <Pressable onPress={() => navigation.navigate('Diary')} style={s.pill} accessibilityRole="button">
+            <Ionicons name="book-outline" size={16} color={C.ink} />
+            <Text style={s.pillText}>{T.diet.diary}</Text>
+          </Pressable>
+        </View>
+      )}
 
       <View style={s.hero}>
         <DayRing value={eaten.kcal} max={t.calories_kcal} of={T.diet.of} />

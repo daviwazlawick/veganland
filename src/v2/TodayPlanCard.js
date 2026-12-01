@@ -23,7 +23,7 @@ export default function TodayPlanCard({ navigation }) {
   const meal = nextMeal(plan.diet);
   return (
     <View style={s.row}>
-      <Pressable onPress={() => navigation.navigate('Workout')} style={({ pressed }) => [s.card, s.dark, { transform: [{ scale: pressed ? 0.98 : 1 }] }]} accessibilityRole="button">
+      <Pressable onPress={() => navigation.navigate('Plan', { tab: 'workout' })} style={({ pressed }) => [s.card, s.dark, { transform: [{ scale: pressed ? 0.98 : 1 }] }]} accessibilityRole="button">
         <Text style={s.labelDark}>{session ? T.home.workoutToday : T.home.restToday}</Text>
         <Text style={s.bigDark} numberOfLines={2}>{session ? `${session.key}  ${session.title}` : plan.workout?.split_name}</Text>
         {session ? <Text style={s.subDark}>{session.exercises?.length} {T.home.exercises}   {session.duration_min || ''} min</Text> : null}

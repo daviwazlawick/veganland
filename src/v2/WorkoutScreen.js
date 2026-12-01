@@ -10,6 +10,7 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { font } from '../theme/type';
 import { s2 } from './strings';
+import { t } from '../i18n';
 import { usePlan, weekdayIndex, sessionForDay } from './usePlan';
 import { v2SaveSet, v2WorkoutState, v2LogSession, localDate } from './api';
 import { useTween } from './anim';
@@ -19,7 +20,7 @@ const C = { bg: '#F1F3EF', card: '#FFFFFF', ink: '#17221B', muted: '#5F6E66', gr
 const topReps = reps => { const m = String(reps || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : null; };
 const fmtKg = v => (v == null ? '' : String(Number(v)).replace('.', ','));
 
-export default function WorkoutScreen({ navigation }) {
+export default function WorkoutScreen({ navigation, embedded }) {
   const { language } = useApp();
   const { token, demoMode } = useAuth();
   const T = s2(language);
@@ -75,9 +76,16 @@ export default function WorkoutScreen({ navigation }) {
 
   return (
     <View style={s.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: timer ? 140 : 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-        <Text style={s.h1}>{T.workout.title}</Text>
+      <ScrollView contentContainerStyle={{ paddingTop: embedded ? 8 : insets.top + 16, paddingBottom: timer ? 140 : 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+        {!embedded && <Text style={s.h1}>{T.workout.title}</Text>}
         {workout.split_name ? <Text style={s.split}>{workout.split_name}</Text> : null}
+        {embedded && navigation ? (
+          <Pressable onPress={() => navigation.navigate('ExerciseLog')} style={s.cardio} accessibilityRole="button">
+            <Ionicons name="fitness-outline" size={18} color={C.deep} />
+            <Text style={s.cardioText}>{t(language, 'exercise.log_exercise')}</Text>
+            <Ionicons name="chevron-forward" size={16} color={C.muted} />
+          </Pressable>
+        ) : null}
 
         {/* Semana: o que cai em cada dia, hoje marcado. */}
         <View style={s.week}>
@@ -372,6 +380,8 @@ const s = StyleSheet.create({
   timerSkip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' },
   timerSkipText: { color: '#fff', fontSize: 14, ...font('bold') },
   emptyTitle: { fontSize: 20, color: C.ink, ...font('heading') },
+  cardio: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.card, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, marginTop: 12 },
+  cardioText: { flex: 1, fontSize: 15, color: C.ink, ...font('bodyBold') },
   cta: { backgroundColor: C.forest, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 28, marginTop: 18 },
   ctaText: { color: '#fff', fontSize: 16, ...font('bold') },
 });

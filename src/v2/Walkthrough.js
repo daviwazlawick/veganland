@@ -100,7 +100,7 @@ const STEPS = [
   { id: 'pill',    kind: 'spot', target: 'home.pill',  place: 'below' },
   { id: 'scan',    kind: 'spot', target: 'home.scan',  place: 'above' },
   { id: 'diary',   kind: 'screen', route: 'Plan' }, // "Plan" é a aba Dieta
-  { id: 'workout', kind: 'screen', route: 'Workout' },
+  { id: 'workout', kind: 'screen', route: 'Plan', params: { tab: 'workout' } },
   { id: 'profile', kind: 'screen', route: 'Profile' },
   { id: 'done',    kind: 'screen', route: 'SalesPitch' }, // último — SalesPitch screen fecha o loop
 ];
@@ -127,7 +127,7 @@ export function WalkthroughOverlay() {
         setTimeout(() => skip(), 0);
         return null;
       }
-      navigationRef.navigate?.('Main', { screen: step.route });
+      navigationRef.navigate?.('Main', { screen: step.route, params: step.params });
     } catch {}
     return (
       <View style={st.full} pointerEvents="auto">

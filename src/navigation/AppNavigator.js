@@ -42,6 +42,7 @@ import { t } from '../i18n';
 import OnboardingV2Screen from '../v2/OnboardingV2Screen';
 import DietPlanScreen from '../v2/DietPlanScreen';
 import WorkoutScreen from '../v2/WorkoutScreen';
+import PlanScreen from '../v2/PlanScreen';
 import WalkthroughV2 from '../v2/WalkthroughV2';
 import { s2 } from '../v2/strings';
 import { PremiumIcon } from '../components/ui';
@@ -124,8 +125,8 @@ function MainTabs() {
       />
       <Tab.Screen
         name="Plan"
-        component={DietPlanScreen}
-        options={{ tabBarLabel: s2(language).tabs.diet }}
+        component={isNovaQI ? PlanScreen : DietPlanScreen}
+        options={{ tabBarLabel: isNovaQI ? t(language, 'nav.plan') : s2(language).tabs.diet }}
       />
       <Tab.Screen
         name="ScanTab"
@@ -143,11 +144,13 @@ function MainTabs() {
           ),
         }}
       />
-      <Tab.Screen
-        name="Workout"
-        component={WorkoutScreen}
-        options={{ tabBarLabel: s2(language).tabs.workout }}
-      />
+      {!isNovaQI && (
+        <Tab.Screen
+          name="Workout"
+          component={WorkoutScreen}
+          options={{ tabBarLabel: s2(language).tabs.workout }}
+        />
+      )}
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
