@@ -9,13 +9,13 @@ import Svg, { Circle, Rect } from 'react-native-svg';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { font } from '../theme/type';
+import { C } from '../theme/novaqi';
 import { s2 } from './strings';
 import { t } from '../i18n';
 import { usePlan, weekdayIndex, sessionForDay } from './usePlan';
 import { v2SaveSet, v2WorkoutState, v2LogSession, localDate } from './api';
 import { useTween } from './anim';
 
-const C = { bg: '#F1F3EF', card: '#FFFFFF', ink: '#17221B', muted: '#5F6E66', green: '#16A75A', deep: '#0B7A3F', forest: '#0E1B14', amber: '#E8991C', amberBg: '#FCEFD2', rule: '#E3E8E2', done: '#EAF6EE' };
 
 const topReps = reps => { const m = String(reps || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : null; };
 const fmtKg = v => (v == null ? '' : String(Number(v)).replace('.', ','));

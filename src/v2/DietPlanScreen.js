@@ -12,12 +12,12 @@ import { dayBalance } from '../utils/dayBalance';
 import { t as tr } from '../i18n';
 import { apiGetDayLog } from '../services/apiService';
 import { font } from '../theme/type';
+import { C } from '../theme/novaqi';
 import { s2 } from './strings';
 import { usePlan, nextMeal, mealTypeFor } from './usePlan';
 import { v2LogMeal, localDate } from './api';
 import { useTween } from './anim';
 
-const C = { bg: '#F1F3EF', card: '#FFFFFF', ink: '#17221B', muted: '#5F6E66', green: '#16A75A', deep: '#0B7A3F', forest: '#0E1B14', amber: '#E8991C', amberBg: '#FCEFD2', rule: '#E3E8E2' };
 
 export default function DietPlanScreen({ navigation, embedded }) {
   const { language } = useApp();
@@ -104,7 +104,7 @@ export default function DietPlanScreen({ navigation, embedded }) {
         const isOpen = openKey === m.key;
         const isDone = done.includes(m.key);
         return (
-          <View key={m.key} style={[s.meal, isDone && { backgroundColor: '#EAF6EE' }]}>
+          <View key={m.key} style={[s.meal, isDone && { backgroundColor: C.done }]}>
             <Pressable onPress={() => setOpen(isOpen ? '' : m.key)} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}>
               <View style={s.mealHead}>
                 <Text style={s.mealTime}>{m.time}</Text>
