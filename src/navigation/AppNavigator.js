@@ -44,6 +44,7 @@ import DietPlanScreen from '../v2/DietPlanScreen';
 import WorkoutScreen from '../v2/WorkoutScreen';
 import PlanScreen from '../v2/PlanScreen';
 import ProgressScreen from '../screens/ProgressScreen';
+import MeScreen from '../screens/MeScreen';
 import WalkthroughV2 from '../v2/WalkthroughV2';
 import { s2 } from '../v2/strings';
 import { PremiumIcon } from '../components/ui';
@@ -162,7 +163,7 @@ function MainTabs() {
       )}
       <Tab.Screen
         name="Profile"
-        component={ProfileScreen}
+        component={isNovaQI ? MeScreen : ProfileScreen}
         options={{ tabBarLabel: t(language, isNovaQI ? 'nav.me' : 'home.tab_profile') }}
       />
     </Tab.Navigator>

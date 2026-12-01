@@ -1057,4 +1057,13 @@ export default {
     weight: "Poids",
     measures: "Mesures",
   },
+  me: {
+    group_you: "Toi",
+    group_app: "App",
+    edit_profile: "Profil et corps",
+    goals: "Objectifs et nutrition",
+    diet: "Régime et restrictions",
+    my_plan: "Mon plan",
+    subscription: "Abonnement",
+  },
 };
