@@ -15,6 +15,7 @@ import { font } from '../theme/type';
 import { mealForNow } from '../utils/scanStatus';
 import { confirmBeforeLog } from '../utils/goalWarning';
 import { dayBalance } from '../utils/dayBalance';
+import WaterPicker, { WATER_PRESETS_ML } from '../components/WaterPicker';
 
 function formatTime(iso, language) {
   if (!iso) return '';
@@ -406,7 +407,7 @@ function ReportView({ loading, loaded, rows, entries, exerciseHistory, goals, la
                   <Text style={s.dayWaterLabel}><Ionicons name="water-outline" size={12} color="#06B6D4" /> {t(language, 'nutrition.water')}</Text>
                   {onAddWater && (
                     <View style={s.dayWaterBtns}>
-                      {[150, 250, 330, 500].map(ml => (
+                      {WATER_PRESETS_ML.map(ml => (
                         <TouchableOpacity key={ml} style={s.dayWaterBtn} onPress={() => onAddWater(ml, date)} activeOpacity={0.75}>
                           <Text style={s.dayWaterBtnText}>+{ml}</Text>
                         </TouchableOpacity>
@@ -996,13 +997,7 @@ export default function NutritionDashboardScreen({ navigation, route }) {
                 <Text style={s.waterLabel}><Ionicons name="water-outline" size={14} color="#06B6D4" /> {t(language, 'nutrition.water')}</Text>
                 <Text style={s.waterValue}>{Math.round(todayTotals.water_ml || 0)} <Text style={s.waterUnit}>ml</Text></Text>
               </View>
-              <View style={s.waterBtns}>
-                {[150, 250, 330, 500].map(ml => (
-                  <TouchableOpacity key={ml} style={s.waterBtn} onPress={() => logWater(ml)} disabled={loggingWater} activeOpacity={0.75}>
-                    <Text style={s.waterBtnText}>+{ml}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <WaterPicker language={language} onPick={logWater} disabled={loggingWater} variant="inline" />
               {waterEntries.length > 0 && (
                 <View style={s.waterEntries}>
                   {waterEntries.map(e => (
@@ -1262,9 +1257,6 @@ const s = StyleSheet.create({
   waterLabel: { fontSize: 14, fontWeight: '700', color: Colors.navy },
   waterValue: { fontSize: 20, fontWeight: '800', color: '#06B6D4' },
   waterUnit: { fontSize: 13, fontWeight: '400', color: '#94a3b8' },
-  waterBtns: { flexDirection: 'row', gap: 8 },
-  waterBtn: { flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, paddingVertical: 10, alignItems: 'center', borderWidth: 1, borderColor: '#BFDBFE' },
-  waterBtnText: { fontSize: 13, fontWeight: '700', color: '#2563EB' },
   waterEntries: { marginTop: 4, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 8, gap: 4 },
   waterEntryRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   waterEntryTime: { fontSize: 12, color: '#94a3b8', width: 56 },

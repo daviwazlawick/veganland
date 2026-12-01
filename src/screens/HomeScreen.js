@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTourTarget } from '../v2/Walkthrough';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
@@ -20,14 +20,7 @@ import { HIDE_REFERRAL } from '../constants/features';
 import { effectiveStatus, STATUS_CONFIG } from '../utils/scanStatus';
 import TodayPlanCard from '../v2/TodayPlanCard';
 import { dayBalance } from '../utils/dayBalance';
-
-const WATER_PRESETS = [
-  { ml: 150,  cups: '¾' },
-  { ml: 250,  cups: '1' },
-  { ml: 350,  cups: '1½' },
-  { ml: 500,  cups: '2' },
-  { ml: 750,  cups: '3' },
-];
+import WaterPicker from '../components/WaterPicker';
 
 const EMPTY_MARKS = ['vegan', 'scan', 'ai', 'home', 'profile'];
 const isNovaQI = Brand.id === 'novaqi';
@@ -65,7 +58,6 @@ export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [loggingWater, setLoggingWater] = useState(false);
   const [showWaterModal, setShowWaterModal] = useState(false);
-  const [customWaterMl, setCustomWaterMl] = useState('');
   const [recentPlates, setRecentPlates] = useState([]);
   const [badgeTooltip, setBadgeTooltip] = useState(false);
   // Tour targets (null users em demo mode).
@@ -82,7 +74,6 @@ export default function HomeScreen({ navigation }) {
   async function quickLogWater(ml) {
     if (loggingWater) return;
     setShowWaterModal(false);
-    setCustomWaterMl('');
     setLoggingWater(true);
     try { await logConsumption({ product_name: 'Water', source: 'manual', water_ml: ml, meal_type: null }); } catch {}
     setLoggingWater(false);
@@ -533,42 +524,7 @@ export default function HomeScreen({ navigation }) {
                 <Text style={waterStyles.todayBadge}>{t(language, 'nutrition.water_today', { ml: Math.round(todayTotals.water_ml) })}</Text>
               )}
             </View>
-            <View style={waterStyles.presetGrid}>
-              {WATER_PRESETS.map(p => (
-                <TouchableOpacity
-                  key={p.ml}
-                  style={waterStyles.presetChip}
-                  onPress={() => quickLogWater(p.ml)}
-                  activeOpacity={0.75}
-                >
-                  <Ionicons name="water" size={18} color="#0891B2" style={{ opacity: 0.7 + p.ml / 2500 }} />
-                  <Text style={waterStyles.presetMl}>{p.ml} ml</Text>
-                  <Text style={waterStyles.presetCups}>{p.cups} {t(language, p.cups === '1' ? 'nutrition.cup' : 'nutrition.cups')}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <View style={waterStyles.customRow}>
-              <TextInput
-                style={waterStyles.customInput}
-                value={customWaterMl}
-                onChangeText={setCustomWaterMl}
-                placeholder={t(language, 'nutrition.water_other_placeholder')}
-                placeholderTextColor="#9CA3AF"
-                keyboardType="number-pad"
-                maxLength={5}
-              />
-              <TouchableOpacity
-                style={[waterStyles.customBtn, !customWaterMl && waterStyles.customBtnDisabled]}
-                onPress={() => {
-                  const ml = parseInt(customWaterMl, 10);
-                  if (ml > 0 && ml <= 5000) quickLogWater(ml);
-                }}
-                disabled={!customWaterMl}
-                activeOpacity={0.8}
-              >
-                <Text style={waterStyles.customBtnTxt}>+</Text>
-              </TouchableOpacity>
-            </View>
+            <WaterPicker language={language} onPick={quickLogWater} disabled={loggingWater} />
           </View>
         </Pressable>
       </Modal>
@@ -937,46 +893,6 @@ const waterStyles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 4,
     borderRadius: 20,
   },
-  presetGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  presetChip: {
-    width: '30%',
-    flexGrow: 1,
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#F0FAFB',
-    borderRadius: 16,
-    paddingVertical: 14,
-    borderWidth: 1.5,
-    borderColor: '#BAE6FD',
-  },
-  presetMl: {
-    fontSize: 15, fontWeight: '800', color: '#0891B2',
-  },
-  presetCups: {
-    fontSize: 11, fontWeight: '600', color: '#64B5C8',
-  },
-  customRow: {
-    flexDirection: 'row', gap: 10, alignItems: 'center',
-  },
-  customInput: {
-    flex: 1,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 14,
-    paddingHorizontal: 16, paddingVertical: 13,
-    fontSize: 16, fontWeight: '600', color: '#0E1B14',
-    borderWidth: 1, borderColor: '#E5E7EB',
-  },
-  customBtn: {
-    width: 50, height: 50, borderRadius: 14,
-    backgroundColor: '#0891B2',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  customBtnDisabled: { backgroundColor: '#BAE6FD' },
-  customBtnTxt: { fontSize: 26, fontWeight: '300', color: '#FFF', lineHeight: 30 },
 });
 
 const homeNutritionStyles = StyleSheet.create({
