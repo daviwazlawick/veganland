@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useWalkthrough } from '../v2/Walkthrough';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Linking, Modal, TextInput, ActivityIndicator, Platform, KeyboardAvoidingView, Keyboard, TouchableWithoutFeedback, Alert, Animated, Easing, AccessibilityInfo } from 'react-native';
 import { font } from '../theme/type';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -121,6 +122,7 @@ export default function ResultScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const isOnboarding = route?.params?.onboarding === true;
   const fromWalkthroughStep = route?.params?.fromWalkthroughStep || null;
+  const walkthrough = useWalkthrough();
   const showReferralBanner = !HIDE_REFERRAL
     && !isOnboarding
     && !fromWalkthroughStep
@@ -386,7 +388,7 @@ export default function ResultScreen({ navigation, route }) {
         </Text>
         {fromWalkthroughStep ? (
           <TouchableOpacity
-            onPress={() => navigation.navigate('Walkthrough', { completedStep: fromWalkthroughStep })}
+            onPress={() => walkthrough.resume()}
             style={v.backBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >

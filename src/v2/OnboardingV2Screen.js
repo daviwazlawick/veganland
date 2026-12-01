@@ -243,7 +243,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
     // A rota do onboarding existe nos dois grupos do navegador, então a troca de
     // perfil sozinha não tira a pessoa daqui: reset explícito. Null-tier users
     // ainda têm de passar pelo Walkthrough (hands-on demo) antes do Paywall.
-    const nextRoute = user?.user_type === null ? 'Walkthrough' : 'Main';
+    const nextRoute = 'Main';
     setTimeout(() => navigation.reset({ index: 0, routes: [{ name: nextRoute }] }), 0);
   }
 
@@ -466,7 +466,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
   if (phase === 'reveal') {
     const locked = !['starter', 'premium', 'admin'].includes(user?.user_type);
     // Null users vão para o walkthrough hands-on que no fim leva ao Paywall.
-    const startTour = () => navigation.reset({ index: 0, routes: [{ name: 'Walkthrough' }] });
+    const startTour = () => { arm(); navigation.reset({ index: 0, routes: [{ name: 'Main' }] }); };
     return <Reveal T={T} plan={plan} name={a.name} pal={pal} bg={bg} insets={insets} wide={wide} onEnter={enterApp} onUnlock={startTour} locked={locked} figure={figurePanel} />;
   }
 

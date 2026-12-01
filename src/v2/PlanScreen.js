@@ -1,5 +1,5 @@
 // Aba Plano do NovaQI: Dieta e Treino num lugar só, com seletor no topo.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -17,13 +17,15 @@ export default function PlanScreen({ navigation, route }) {
   const T = s2(language);
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState('diet');
+  const fromParam = useRef(false); // o pedido explícito de uma aba vence o valor guardado
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then(v => { if (v === 'diet' || v === 'workout') setTab(v); }).catch(() => {});
+    AsyncStorage.getItem(KEY).then(v => { if (!fromParam.current && (v === 'diet' || v === 'workout')) setTab(v); }).catch(() => {});
   }, []);
   useEffect(() => {
     const p = route?.params?.tab;
     if (p === 'diet' || p === 'workout') {
+      fromParam.current = true;
       setTab(p);
       AsyncStorage.setItem(KEY, p).catch(() => {});
       navigation.setParams({ tab: undefined });

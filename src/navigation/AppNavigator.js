@@ -12,7 +12,7 @@ import { useApp } from '../context/AppContext';
 import { Colors } from '../constants/colors';
 import Brand, { BrandFonts } from '../brand';
 import { navigationRef } from './navigationRef';
-import { useTourTarget } from '../v2/Walkthrough';
+import { useTourTarget, useWalkthrough } from '../v2/Walkthrough';
 import AddSheet from '../components/AddSheet';
 import { logFunnelEvent } from '../services/funnelService';
 
@@ -100,6 +100,8 @@ function MainTabs() {
   const { language } = useApp();
   const insets = useSafeAreaInsets();
   const [addOpen, setAddOpen] = useState(false);
+  const { arm } = useWalkthrough();
+  React.useEffect(() => { arm(); }, [arm]);
   return (
     <>
     <Tab.Navigator
@@ -203,7 +205,7 @@ export default function AppNavigator() {
   const nullTier = user?.user_type === null;
   const onboardingScanAvailable = false; // legacy gate removido; variável mantida para initialParams
   const profileInitialRoute = nullTier
-    ? (demoDone ? 'Paywall' : 'Walkthrough')
+    ? (demoDone ? 'Paywall' : 'Main')
     : 'Main';
 
   if (!authLoaded || !appLoaded || (token && !isProfileLoaded)) {

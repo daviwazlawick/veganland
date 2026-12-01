@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useWalkthrough } from '../v2/Walkthrough';
 import {
   View, Text, StyleSheet, TouchableOpacity,
   ActivityIndicator, Platform, Modal, TouchableWithoutFeedback, Alert,
@@ -29,6 +30,7 @@ export default function ScanScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const isOnboarding = route?.params?.onboarding === true;
   const fromWalkthroughStep = route?.params?.fromWalkthroughStep || null;
+  const walkthrough = useWalkthrough();
   const [permission, requestPermission] = useCameraPermissions();
   const [analyzing, setAnalyzing] = useState(false);
   const [searchingText, setSearchingText] = useState(null);
@@ -90,7 +92,7 @@ export default function ScanScreen({ navigation, route }) {
     clearTimeout(lockRef.current.timer);
     setCameraActive(false);
     if (fromWalkthroughStep) {
-      navigation.navigate('Walkthrough');
+      walkthrough.resume();
       return;
     }
     if (isOnboarding) {
@@ -336,7 +338,7 @@ export default function ScanScreen({ navigation, route }) {
     if (fromWalkthroughStep) {
       // Durante o walkthrough queremos voltar automaticamente ao próximo passo.
       // O scan fica no histórico; o utilizador pode vê-lo depois de subscrever.
-      navigation.navigate('Walkthrough', { completedStep: fromWalkthroughStep });
+      walkthrough.resume();
       return;
     }
     navigation.replace('Result', { result: scan, onboarding: isOnboarding });

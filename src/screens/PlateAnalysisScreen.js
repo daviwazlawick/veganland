@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useWalkthrough } from '../v2/Walkthrough';
 import BackArrow from '../components/BackArrow';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert,
@@ -61,6 +62,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
   // to noon UTC of this date so it lands on the intended day.
   const presetDate = ISO_DATE.test(route?.params?.presetDate) ? route.params.presetDate : null;
   const fromWalkthroughStep = route?.params?.fromWalkthroughStep || null;
+  const walkthrough = useWalkthrough();
   const useSample = route?.params?.useSample === true;
 
   const [image, setImage] = useState(null);
@@ -351,7 +353,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
         setLogged(true);
         setTimeout(() => {
           if (fromWalkthroughStep) {
-            navigation.navigate('Walkthrough', { completedStep: fromWalkthroughStep });
+            walkthrough.resume();
             return;
           }
           if (presetDate && navigation.canGoBack()) navigation.goBack();
@@ -373,7 +375,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
         <TouchableOpacity
-          onPress={() => fromWalkthroughStep ? navigation.navigate('Walkthrough') : navigation.goBack()}
+          onPress={() => fromWalkthroughStep ? walkthrough.resume() : navigation.goBack()}
           style={s.backBtn}
         >
           <BackArrow textStyle={s.backBtnText} />
