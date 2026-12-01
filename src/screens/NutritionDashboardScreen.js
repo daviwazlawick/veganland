@@ -14,6 +14,7 @@ import { EXERCISES, CATEGORY_CONFIG, getExerciseName } from '../constants/exerci
 import { font } from '../theme/type';
 import { mealForNow } from '../utils/scanStatus';
 import { confirmBeforeLog } from '../utils/goalWarning';
+import { dayBalance } from '../utils/dayBalance';
 
 function formatTime(iso, language) {
   if (!iso) return '';
@@ -118,7 +119,7 @@ function ForestSummaryCard({ todayTotals, goals, language, expanded, onToggleExp
   const consumed = todayTotals.calories_kcal || 0;
   const burned = todayBurned || 0;
   const goal = goals?.calories_kcal || 0;
-  const net = Math.max(goal - consumed + burned, 0);
+  const net = dayBalance({ goal, eaten: consumed, burned });
   return (
     <View style={forest.card}>
       <View style={forest.row}>

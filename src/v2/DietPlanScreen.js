@@ -8,6 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
+import { useNutrition } from '../context/NutritionContext';
+import { dayBalance } from '../utils/dayBalance';
+import { t as tr } from '../i18n';
 import { apiGetDayLog } from '../services/apiService';
 import { font } from '../theme/type';
 import { s2 } from './strings';
@@ -23,6 +26,7 @@ export default function DietPlanScreen({ navigation }) {
   const T = s2(language);
   const insets = useSafeAreaInsets();
   const { loading, plan } = usePlan();
+  const { goals, todayBurned } = useNutrition();
   const [log, setLog] = useState([]);
   const [done, setDone] = useState([]);
   const [open, setOpen] = useState(null);
@@ -36,7 +40,13 @@ export default function DietPlanScreen({ navigation }) {
     AsyncStorage.getItem(key).then(r => setDone(r ? JSON.parse(r) : [])).catch(() => {});
   }, [token]));
 
-  const t = plan?.targets;
+  const planTargets = plan?.targets;
+  const t = {
+    calories_kcal: goals?.calories_kcal || planTargets?.calories_kcal || 0,
+    protein_g: goals?.protein_g || planTargets?.protein_g || 0,
+    carbs_g: goals?.carbs_g || planTargets?.carbs_g || 0,
+    fat_g: goals?.fat_g || planTargets?.fat_g || 0,
+  };
   const diet = plan?.diet;
   const eaten = log.reduce((acc, e) => ({
     kcal: acc.kcal + Number(e.calories_kcal || 0), p: acc.p + Number(e.protein_g || 0),
@@ -82,8 +92,8 @@ export default function DietPlanScreen({ navigation }) {
       <View style={s.hero}>
         <Ring value={eaten.kcal} max={t.calories_kcal} of={T.diet.of} />
         <View style={{ flex: 1, marginLeft: 18 }}>
-          <Text style={s.heroLeft}>{Math.max(0, Math.round(t.calories_kcal - eaten.kcal))}</Text>
-          <Text style={s.heroLeftLabel}>kcal {T.diet.left}</Text>
+          <Text style={s.heroLeft}>{Math.round(dayBalance({ goal: t.calories_kcal, eaten: eaten.kcal, burned: todayBurned }))}</Text>
+          <Text style={s.heroLeftLabel}>kcal {T.diet.left}{todayBurned > 0 ? `, +${Math.round(todayBurned)} ${tr(language, 'exercise.calories_burned')}` : ''}</Text>
           <Bar label="P" v={eaten.p} max={t.protein_g} color={C.green} />
           <Bar label="C" v={eaten.c} max={t.carbs_g} color={C.amber} />
           <Bar label="G" v={eaten.f} max={t.fat_g} color="#6E8B7B" />

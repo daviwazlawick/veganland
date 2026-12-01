@@ -19,6 +19,7 @@ import { apiGetRecentPlates } from '../services/apiService';
 import { HIDE_REFERRAL } from '../constants/features';
 import { effectiveStatus, STATUS_CONFIG } from '../utils/scanStatus';
 import TodayPlanCard from '../v2/TodayPlanCard';
+import { dayBalance } from '../utils/dayBalance';
 
 const WATER_PRESETS = [
   { ml: 150,  cups: '¾' },
@@ -226,7 +227,7 @@ export default function HomeScreen({ navigation }) {
                     />
                     <View style={homeNutritionStyles.ringSide}>
                       <Text style={styles.todayNum}>
-                        {Math.round(Math.max(goals.calories_kcal - (todayTotals.calories_kcal || 0) + (todayBurned || 0), 0))}
+                        {Math.round(dayBalance({ goal: goals.calories_kcal, eaten: todayTotals.calories_kcal, burned: todayBurned }))}
                         <Text style={styles.todayUnit}> kcal</Text>
                       </Text>
                       <Text style={styles.todayLabel}>
@@ -376,7 +377,7 @@ export default function HomeScreen({ navigation }) {
                 />
                 <View style={homeNutritionStyles.ringSide}>
                   <Text style={homeNutritionStyles.remainingNum}>
-                    {Math.round(Math.max((goals.calories_kcal || 0) - (todayTotals.calories_kcal || 0) + (todayBurned || 0), 0))}
+                    {Math.round(dayBalance({ goal: goals.calories_kcal, eaten: todayTotals.calories_kcal, burned: todayBurned }))}
                     <Text style={homeNutritionStyles.remainingUnit}> kcal</Text>
                   </Text>
                   <Text style={homeNutritionStyles.remainingLabel}>
