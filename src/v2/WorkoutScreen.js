@@ -85,7 +85,7 @@ export default function WorkoutScreen({ navigation, embedded }) {
           <View style={s.todayCard}>
             <Text style={s.todayLabel}>{t(language, 'planx.today_session')}{session.duration_min ? ` · ${session.duration_min} min` : ''}</Text>
             <Text style={s.todayTitle}>{session.key} · {session.title}</Text>
-            <Text style={s.todaySub}>{session.exercises.length} {T.home.exercises} · {totalSets} {T.workout.sets}</Text>
+            <Text style={s.todaySub}>{session.exercises.length} {session.exercises.length === 1 ? T.home.exercise : T.home.exercises} · {totalSets} {T.workout.sets}</Text>
             <Pressable onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, exY.current - 12), animated: true })} accessibilityRole="button" style={s.startBtn}>
               <Text style={s.startText}>{t(language, 'planx.start_workout')}</Text>
             </Pressable>

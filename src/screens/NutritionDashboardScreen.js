@@ -16,7 +16,6 @@ import { font } from '../theme/type';
 import { mealForNow } from '../utils/scanStatus';
 import { confirmBeforeLog } from '../utils/goalWarning';
 import { dayBalance } from '../utils/dayBalance';
-import ListRow, { ListGroup } from '../components/ListRow';
 import WaterPicker, { WATER_PRESETS_ML } from '../components/WaterPicker';
 
 function formatTime(iso, language) {
@@ -452,13 +451,13 @@ function ReportView({ loading, loaded, rows, entries, exerciseHistory, goals, la
   );
 }
 
-export default function NutritionDashboardScreen({ navigation, route, progress }) {
-  const { language, scanHistory } = useApp();
+export default function NutritionDashboardScreen({ navigation, route }) {
+  const { language } = useApp();
   const { token } = useAuth();
   const { goals, todayLog, todayTotals, deleteConsumption, logConsumption, updateConsumption, refresh, addWeight, weightHistory, todayBurned, todayExercise, deleteExercise, getReport } = useNutrition();
   const insets = useSafeAreaInsets();
   // Aberto pela aba Diário: sem botão de voltar, título grande como as outras abas.
-  const asTab = route?.name === 'Diary' || !!progress;
+  const asTab = route?.name === 'Diary';
   const [weightModal, setWeightModal] = useState(false);
   const [weightInput, setWeightInput] = useState('');
   const [savingWeight, setSavingWeight] = useState(false);
@@ -466,7 +465,7 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
   const [loggingWater, setLoggingWater] = useState(false);
 
   // Report tab state — inline replacement for the separate NutritionReportScreen.
-  const [period, setPeriod] = useState(progress ? 'week' : 'today');
+  const [period, setPeriod] = useState('today');
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
   const [reportRows, setReportRows] = useState([]);
@@ -827,7 +826,7 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
     <SafeAreaView style={s.container} edges={['top']}>
       {asTab ? (
         <View style={s.tabHead}>
-          <Text style={s.tabTitle}>{t(language, progress ? 'nav.progress' : 'home.tab_diary')}</Text>
+          <Text style={s.tabTitle}>{t(language, 'home.tab_diary')}</Text>
         </View>
       ) : (
       <View style={s.header}>
@@ -845,7 +844,7 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
 
       {/* Period tabs — hoje | semana | mês | custom */}
       <View style={s.periodRow}>
-        {(progress ? PERIODS.filter(p => p !== 'today') : PERIODS).map(p => (
+        {PERIODS.map(p => (
           <TouchableOpacity
             key={p}
             onPress={() => setPeriod(p)}
@@ -898,13 +897,6 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 24 }]}>
 
-        {progress && (
-          <ListGroup style={{ marginBottom: 12 }}>
-            <ListRow icon="book-outline" label={t(language, 'home.tab_diary')} onPress={() => navigation.navigate('Diary')} />
-            <ListRow icon="scan-outline" label={t(language, 'home.recent_scans')} value={scanHistory?.length ? String(scanHistory.length) : undefined} onPress={() => navigation.navigate('History')} />
-            <ListRow icon="speedometer-outline" label={t(language, 'add_sheet.weight')} value={latestWeight ? `${latestWeight.weight_kg} kg` : undefined} onPress={() => setWeightModal(true)} />
-          </ListGroup>
-        )}
 
         {period !== 'today' ? (
           <ReportView

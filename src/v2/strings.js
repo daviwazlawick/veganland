@@ -171,7 +171,7 @@ const pt = {
     a11ySetKg: n => `kg série ${n}`,
     a11ySetReps: n => `reps série ${n}`,
   },
-  home: { exercises: 'exercícios', workoutToday: 'Treino de hoje', restToday: 'Descanso hoje', nextMeal: 'Próxima refeição', open: 'Abrir' },
+  home: { exercise: 'exercício', exercises: 'exercícios', workoutToday: 'Treino de hoje', restToday: 'Descanso hoje', nextMeal: 'Próxima refeição', open: 'Abrir' },
   tour: {
     start: 'Começar',
     next: 'Próximo',
@@ -383,7 +383,7 @@ const en = {
     a11ySetKg: n => `kg set ${n}`,
     a11ySetReps: n => `reps set ${n}`,
   },
-  home: { exercises: 'exercises', workoutToday: 'Today’s workout', restToday: 'Rest today', nextMeal: 'Next meal', open: 'Open' },
+  home: { exercise: 'exercise', exercises: 'exercises', workoutToday: 'Today’s workout', restToday: 'Rest today', nextMeal: 'Next meal', open: 'Open' },
   tour: {
     start: 'Start',
     next: 'Next',
@@ -595,7 +595,7 @@ const es = {
     a11ySetKg: n => `kg serie ${n}`,
     a11ySetReps: n => `reps serie ${n}`,
   },
-  home: { exercises: 'ejercicios', workoutToday: 'Entreno de hoy', restToday: 'Descanso hoy', nextMeal: 'Próxima comida', open: 'Abrir' },
+  home: { exercise: 'ejercicio', exercises: 'ejercicios', workoutToday: 'Entreno de hoy', restToday: 'Descanso hoy', nextMeal: 'Próxima comida', open: 'Abrir' },
   tour: {
     start: 'Empezar',
     next: 'Siguiente',
@@ -807,7 +807,7 @@ const fr = {
     a11ySetKg: n => `kg série ${n}`,
     a11ySetReps: n => `reps série ${n}`,
   },
-  home: { exercises: 'exercices', workoutToday: 'Séance du jour', restToday: 'Repos aujourd’hui', nextMeal: 'Prochain repas', open: 'Ouvrir' },
+  home: { exercise: 'exercice', exercises: 'exercices', workoutToday: 'Séance du jour', restToday: 'Repos aujourd’hui', nextMeal: 'Prochain repas', open: 'Ouvrir' },
   tour: {
     start: 'Commencer',
     next: 'Suivant',
@@ -1019,7 +1019,7 @@ const de = {
     a11ySetKg: n => `kg Satz ${n}`,
     a11ySetReps: n => `Wdh. Satz ${n}`,
   },
-  home: { exercises: 'Übungen', workoutToday: 'Heutiges Training', restToday: 'Heute Pause', nextMeal: 'Nächste Mahlzeit', open: 'Öffnen' },
+  home: { exercise: 'Übung', exercises: 'Übungen', workoutToday: 'Heutiges Training', restToday: 'Heute Pause', nextMeal: 'Nächste Mahlzeit', open: 'Öffnen' },
   tour: {
     start: 'Los',
     next: 'Weiter',
@@ -1231,7 +1231,7 @@ const it = {
     a11ySetKg: n => `kg serie ${n}`,
     a11ySetReps: n => `reps serie ${n}`,
   },
-  home: { exercises: 'esercizi', workoutToday: 'Allenamento di oggi', restToday: 'Riposo oggi', nextMeal: 'Prossimo pasto', open: 'Apri' },
+  home: { exercise: 'esercizio', exercises: 'esercizi', workoutToday: 'Allenamento di oggi', restToday: 'Riposo oggi', nextMeal: 'Prossimo pasto', open: 'Apri' },
   tour: {
     start: 'Inizia',
     next: 'Avanti',

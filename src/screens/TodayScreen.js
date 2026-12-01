@@ -106,7 +106,7 @@ export default function TodayScreen({ navigation }) {
           <Pressable onPress={() => navigation.navigate('Plan', { tab: 'workout' })} style={s.next} accessibilityRole="button">
             <Text style={s.nextLabel}>{T.home.workoutToday}{session.duration_min ? ` · ${session.duration_min} min` : ''}</Text>
             <Text style={s.nextTitle}>{session.key} · {session.title}</Text>
-            <Text style={s.nextSub}>{session.exercises?.length} {T.home.exercises}</Text>
+            <Text style={s.nextSub}>{session.exercises?.length} {session.exercises?.length === 1 ? T.home.exercise : T.home.exercises}</Text>
           </Pressable>
         ) : (
           <View style={s.next}><Text style={s.nextTitle}>{t(language, 'today.all_done')}</Text></View>
