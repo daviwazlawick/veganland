@@ -552,6 +552,7 @@ export async function handleFitnessRoutes(req, res, { origin, sendJson, readJson
         meal_type: meal_type || null,
         calories_kcal: it.kcal, protein_g: it.protein_g, carbs_g: it.carbs_g, fat_g: it.fat_g,
         notes: it.qty || null, consumed_at: local_date ? `${local_date}T12:00:00` : null,
+        plan_meal_key: meal.key ? String(meal.key).slice(0, 40) : null,
       }));
     }
     sendJson(res, 200, { ok: true, ids }, origin);

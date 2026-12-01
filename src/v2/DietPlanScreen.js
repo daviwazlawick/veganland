@@ -3,7 +3,6 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../context/AppContext';
@@ -28,18 +27,17 @@ export default function DietPlanScreen({ navigation }) {
   const { loading, plan } = usePlan();
   const { goals, todayBurned } = useNutrition();
   const [log, setLog] = useState([]);
-  const [done, setDone] = useState([]);
+  const [demoDone, setDemoDone] = useState([]);
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(null);
   const today = localDate();
-  const key = `@novaqi_v2_meals_${today}`;
 
   useFocusEffect(useCallback(() => {
     if (!token) return;
     apiGetDayLog(token, today).then(r => setLog(Array.isArray(r) ? r : [])).catch(() => {});
-    AsyncStorage.getItem(key).then(r => setDone(r ? JSON.parse(r) : [])).catch(() => {});
   }, [token]));
 
+  const done = demoMode ? demoDone : [...new Set(log.map(e => e.plan_meal_key).filter(Boolean))];
   const planTargets = plan?.targets;
   const t = {
     calories_kcal: goals?.calories_kcal || planTargets?.calories_kcal || 0,
@@ -59,9 +57,7 @@ export default function DietPlanScreen({ navigation }) {
     setBusy(meal.key);
     try {
       await v2LogMeal(token, meal, today, mealTypeFor(meal), { demoMode });
-      const nd = [...done, meal.key];
-      setDone(nd);
-      AsyncStorage.setItem(key, JSON.stringify(nd)).catch(() => {});
+      if (demoMode) setDemoDone(d => [...d, meal.key]);
       if (!demoMode) {
         const r = await apiGetDayLog(token, today);
         setLog(Array.isArray(r) ? r : []);
