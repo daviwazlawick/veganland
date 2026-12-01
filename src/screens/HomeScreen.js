@@ -426,6 +426,21 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
         )}
 
+        {isNovaQI && scanHistory.length > 0 && (
+          <TouchableOpacity
+            style={[styles.list, styles.listRow]}
+            onPress={() => navigation.navigate('History')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
+            <Ionicons name="scan-outline" size={20} color={Colors.primaryDark} />
+            <Text style={[styles.historyTitle, { flex: 1 }]} numberOfLines={1}>
+              {t(language, 'home.recent_scans')} ({scanHistory.length})
+            </Text>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          </TouchableOpacity>
+        )}
+
         {!isNovaQI && historyRows.length > 0 && (
           <View style={styles.historySection}>
             <View style={styles.historyHead}>

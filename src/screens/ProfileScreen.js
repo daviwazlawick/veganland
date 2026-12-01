@@ -259,6 +259,17 @@ export default function ProfileScreen({ navigation }) {
         </>
         )}
 
+        {isNovaQI && (
+          <View style={[s.card, { marginTop: 10 }]}>
+            <Row
+              icon="scan-outline"
+              label={t(language, 'home.recent_scans')}
+              value={scanHistory.length > 0 ? String(scanHistory.length) : undefined}
+              onPress={() => navigation.navigate('History')}
+            />
+          </View>
+        )}
+
         {/* Análise corporal por foto: antes era uma linha perdida em Conta, ao lado dos Termos. */}
         {isNovaQI && !HIDE_PHOTO_BODY_ANALYSIS && (
           <View style={[s.card, { marginTop: 10 }]}>
