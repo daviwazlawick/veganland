@@ -6,7 +6,7 @@ import { font } from '../theme/type';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { s2 } from './strings';
-import { navigationRef } from '../navigation/AppNavigator';
+import { navigationRef } from '../navigation/navigationRef';
 
 const WalkthroughContext = createContext(null);
 
@@ -99,8 +99,6 @@ const STEPS = [
   { id: 'welcome', kind: 'modal' },
   { id: 'pill',    kind: 'spot', target: 'home.pill',  place: 'below' },
   { id: 'scan',    kind: 'spot', target: 'home.scan',  place: 'above' },
-  { id: 'plate',   kind: 'spot', target: 'home.plate', place: 'above' },
-  { id: 'water',   kind: 'spot', target: 'home.water', place: 'above' },
   { id: 'diary',   kind: 'screen', route: 'Plan' }, // "Plan" é a aba Dieta
   { id: 'workout', kind: 'screen', route: 'Workout' },
   { id: 'profile', kind: 'screen', route: 'Profile' },

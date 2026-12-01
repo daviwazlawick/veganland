@@ -20,7 +20,6 @@ import { HIDE_REFERRAL } from '../constants/features';
 import { effectiveStatus, STATUS_CONFIG } from '../utils/scanStatus';
 import TodayPlanCard from '../v2/TodayPlanCard';
 import { dayBalance } from '../utils/dayBalance';
-import WaterPicker from '../components/WaterPicker';
 
 const EMPTY_MARKS = ['vegan', 'scan', 'ai', 'home', 'profile'];
 const isNovaQI = Brand.id === 'novaqi';
@@ -57,14 +56,10 @@ export default function HomeScreen({ navigation }) {
   const { token } = useAuth();
   const insets = useSafeAreaInsets();
   const [loggingWater, setLoggingWater] = useState(false);
-  const [showWaterModal, setShowWaterModal] = useState(false);
   const [recentPlates, setRecentPlates] = useState([]);
   const [badgeTooltip, setBadgeTooltip] = useState(false);
   // Tour targets (null users em demo mode).
-  const tourScan = useTourTarget('home.scan');
-  const tourPlate = useTourTarget('home.plate');
   const tourPill = useTourTarget('home.pill');
-  const tourWater = useTourTarget('home.water');
 
   useEffect(() => {
     if (!token || isNovaQI) return;
@@ -73,7 +68,6 @@ export default function HomeScreen({ navigation }) {
 
   async function quickLogWater(ml) {
     if (loggingWater) return;
-    setShowWaterModal(false);
     setLoggingWater(true);
     try { await logConsumption({ product_name: 'Water', source: 'manual', water_ml: ml, meal_type: null }); } catch {}
     setLoggingWater(false);
@@ -164,41 +158,7 @@ export default function HomeScreen({ navigation }) {
 
         {isNovaQI ? (
           <>
-            <TouchableOpacity
-              ref={tourScan.ref}
-              onLayout={tourScan.measure}
-              style={styles.scanBlock}
-              onPress={() => navigation.navigate('Scan')}
-              activeOpacity={0.88}
-              accessibilityRole="button"
-            >
-              <Ionicons name="barcode-outline" size={40} color={Colors.white} />
-              <View>
-                <Text style={styles.scanBlockTitle}>{t(language, 'nutrition.plate_scan_btn')}</Text>
-                <Text style={styles.scanBlockSub}>{t(language, 'nutrition.plate_scan_sub')}</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              ref={tourPlate.ref}
-              onLayout={tourPlate.measure}
-              style={styles.plateRow}
-              onPress={() => navigation.navigate('PlateAnalysis')}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-            >
-              <View style={styles.plateIcon}>
-                <Ionicons name="camera-outline" size={22} color={Colors.primaryDark} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.plateTitle}>{t(language, 'nutrition.plate_photo_btn')}</Text>
-                <Text style={styles.plateSub}>{t(language, 'nutrition.plate_photo_sub')}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-            </TouchableOpacity>
-
-            {/* O dia num lugar só: o resumo (sempre visível, com ou sem metas) e as
-                três formas de registrar logo embaixo. Tocar no resumo abre o Diário. */}
+            {/* O dia num lugar só: o resumo (sempre visível, com ou sem metas). Tocar abre o Diário; registrar é pelo + */}
             <View style={styles.today} ref={tourPill.ref} onLayout={tourPill.measure}>
               <TouchableOpacity
                 style={styles.todayTop}
@@ -256,44 +216,6 @@ export default function HomeScreen({ navigation }) {
                   </View>
                 )}
               </TouchableOpacity>
-
-            <View style={styles.quickStrip}>
-              <TouchableOpacity
-                style={styles.quickItem}
-                onPress={() => navigation.navigate('Diary', { openAddFood: true })}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-              >
-                <Ionicons name="restaurant-outline" size={20} color={Colors.primaryDark} />
-                <Text style={styles.quickLabel} numberOfLines={2}>{t(language, 'nutrition.add_food')}</Text>
-              </TouchableOpacity>
-              <View style={styles.quickRule} />
-              <TouchableOpacity
-                style={styles.quickItem}
-                onPress={() => navigation.navigate('ExerciseLog')}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-              >
-                <Ionicons name="fitness-outline" size={20} color="#C2410C" />
-                <Text style={styles.quickLabel} numberOfLines={2}>{t(language, 'exercise.log_exercise')}</Text>
-              </TouchableOpacity>
-              <View style={styles.quickRule} />
-              <TouchableOpacity
-                ref={tourWater.ref}
-                onLayout={tourWater.measure}
-                style={styles.quickItem}
-                onPress={() => setShowWaterModal(true)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-              >
-                <Ionicons name="water-outline" size={20} color="#0E7490" />
-                <Text style={styles.quickLabel} numberOfLines={2}>
-                  {Math.round(todayTotals.water_ml || 0) > 0
-                    ? `${Math.round(todayTotals.water_ml || 0)} ml`
-                    : t(language, 'nutrition.water')}
-                </Text>
-              </TouchableOpacity>
-            </View>
             </View>
           </>
         ) : (
@@ -511,23 +433,6 @@ export default function HomeScreen({ navigation }) {
         )}
 
       </ScrollView>
-
-      {/* Water picker modal */}
-      <Modal visible={showWaterModal} transparent animationType="slide" onRequestClose={() => setShowWaterModal(false)}>
-        <Pressable style={waterStyles.backdrop} onPress={() => setShowWaterModal(false)}>
-          <View style={[waterStyles.sheet, { paddingBottom: 20 + insets.bottom }]} onStartShouldSetResponder={() => true}>
-            <View style={waterStyles.handle} />
-            <View style={waterStyles.titleRow}>
-              <Ionicons name="water" size={20} color="#0891B2" />
-              <Text style={waterStyles.title}>{t(language, 'nutrition.water')}</Text>
-              {Math.round(todayTotals.water_ml || 0) > 0 && (
-                <Text style={waterStyles.todayBadge}>{t(language, 'nutrition.water_today', { ml: Math.round(todayTotals.water_ml) })}</Text>
-              )}
-            </View>
-            <WaterPicker language={language} onPick={quickLogWater} disabled={loggingWater} />
-          </View>
-        </Pressable>
-      </Modal>
 
       <Modal visible={badgeTooltip} transparent animationType="fade" onRequestClose={() => setBadgeTooltip(false)}>
         <Pressable style={styles.tooltipBackdrop} onPress={() => setBadgeTooltip(false)}>
@@ -858,41 +763,6 @@ const homeReferralStyles = StyleSheet.create({
   heroEmoji: { fontSize: 32 },
   heroTitle: { fontSize: 15, fontWeight: '800', color: Colors.navy, lineHeight: 20 },
   heroCta: { fontSize: 13, color: Colors.navy, fontWeight: '700', marginTop: 4 },
-});
-
-const waterStyles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 36,
-    gap: 18,
-  },
-  handle: {
-    width: 40, height: 4, borderRadius: 2,
-    backgroundColor: '#E5E7EB',
-    alignSelf: 'center', marginBottom: 4,
-  },
-  titleRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-  },
-  title: {
-    fontSize: 17, fontWeight: '800', color: '#0E1B14', flex: 1,
-  },
-  todayBadge: {
-    fontSize: 12, fontWeight: '700',
-    color: '#0891B2',
-    backgroundColor: '#E0F7FB',
-    paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: 20,
-  },
 });
 
 const homeNutritionStyles = StyleSheet.create({

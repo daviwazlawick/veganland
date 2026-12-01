@@ -12,6 +12,7 @@ import { useApp } from '../context/AppContext';
 import { Colors } from '../constants/colors';
 import Brand, { BrandFonts } from '../brand';
 import { navigationRef } from './navigationRef';
+import { useTourTarget } from '../v2/Walkthrough';
 import AddSheet from '../components/AddSheet';
 import { logFunnelEvent } from '../services/funnelService';
 
@@ -69,8 +70,9 @@ function TabIcon({ name, focused }) {
 
 // Aba do meio: não é tela, é o atalho fixo pro Scan (a ação principal do app).
 function ScanTabButton({ onPress, label, icon = 'scan-outline' }) {
+  const tour = useTourTarget('home.scan');
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+    <View ref={tour.ref} onLayout={tour.measure} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.8}
