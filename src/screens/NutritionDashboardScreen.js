@@ -527,7 +527,11 @@ export default function NutritionDashboardScreen({ navigation, route }) {
       setAddModal(true);
       navigation.setParams({ openAddFood: false });
     }
-  }, [refresh, route?.params?.openAddFood, period, customFrom, customTo, loadReport]));
+    if (route?.params?.openWeight) {
+      setWeightModal(true);
+      navigation.setParams({ openWeight: false });
+    }
+  }, [refresh, route?.params?.openAddFood, route?.params?.openWeight, period, customFrom, customTo, loadReport]));
 
   const byMeal = MEALS.reduce((acc, m) => { acc[m] = todayLog.filter(e => e.meal_type === m); return acc; }, {});
   const waterEntries = todayLog

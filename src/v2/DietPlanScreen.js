@@ -4,10 +4,10 @@ import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { useNutrition } from '../context/NutritionContext';
+import DayRing from '../components/DayRing';
 import { dayBalance } from '../utils/dayBalance';
 import { t as tr } from '../i18n';
 import { apiGetDayLog } from '../services/apiService';
@@ -86,7 +86,7 @@ export default function DietPlanScreen({ navigation }) {
       </View>
 
       <View style={s.hero}>
-        <Ring value={eaten.kcal} max={t.calories_kcal} of={T.diet.of} />
+        <DayRing value={eaten.kcal} max={t.calories_kcal} of={T.diet.of} />
         <View style={{ flex: 1, marginLeft: 18 }}>
           <Text style={s.heroLeft}>{Math.round(dayBalance({ goal: t.calories_kcal, eaten: eaten.kcal, burned: todayBurned }))}</Text>
           <Text style={s.heroLeftLabel}>kcal {T.diet.left}{todayBurned > 0 ? `, +${Math.round(todayBurned)} ${tr(language, 'exercise.calories_burned')}` : ''}</Text>
@@ -157,22 +157,6 @@ export default function DietPlanScreen({ navigation }) {
   );
 }
 
-function Ring({ value, max, of }) {
-  const k = useTween(Math.min(1, max ? value / max : 0), 900);
-  const r = 46, c = 2 * Math.PI * r;
-  return (
-    <View style={{ width: 116, height: 116, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={116} height={116} style={{ position: 'absolute' }}>
-        <Circle cx={58} cy={58} r={r} stroke={C.rule} strokeWidth={10} fill="none" />
-        <Circle cx={58} cy={58} r={r} stroke={C.green} strokeWidth={10} fill="none" strokeLinecap="round"
-          strokeDasharray={`${c * k} ${c}`} transform="rotate(-90 58 58)" />
-      </Svg>
-      <Text style={s.ringNum}>{Math.round(value)}</Text>
-      <Text style={s.ringOf}>{of} {max}</Text>
-    </View>
-  );
-}
-
 function Bar({ label, v, max, color }) {
   const k = useTween(Math.min(1, max ? v / max : 0), 800);
   return (
@@ -194,8 +178,6 @@ const s = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 24, padding: 18 },
   heroLeft: { fontSize: 40, color: C.ink, ...font('display'), letterSpacing: -1 },
   heroLeftLabel: { fontSize: 13, color: C.muted, marginTop: -2, ...font('bodyBold') },
-  ringNum: { fontSize: 22, color: C.ink, ...font('display') },
-  ringOf: { fontSize: 12, color: C.muted, ...font('bodyBold') },
   barLabel: { width: 16, fontSize: 12, color: C.muted, ...font('bold') },
   barTrack: { flex: 1, height: 7, borderRadius: 4, backgroundColor: C.rule, overflow: 'hidden', marginHorizontal: 6 },
   barFill: { height: 7, borderRadius: 4 },
