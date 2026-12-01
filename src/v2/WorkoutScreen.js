@@ -34,6 +34,8 @@ export default function WorkoutScreen({ navigation, embedded }) {
   const date = localDate();
   const [state, setState] = useState({ today: [], last: {}, best: {}, sessions: [] });
   const [timer, setTimer] = useState(null); // { until, total }
+  const scrollRef = useRef(null);
+  const exY = useRef(0);
   const loggedSessionRef = useRef(null); // evita re-post ao marcar/desmarcar séries depois da sessão completa
 
   const load = useCallback(() => {
@@ -76,15 +78,18 @@ export default function WorkoutScreen({ navigation, embedded }) {
 
   return (
     <View style={s.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: embedded ? 8 : insets.top + 16, paddingBottom: timer ? 140 : 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingTop: embedded ? 8 : insets.top + 16, paddingBottom: timer ? 140 : 40, paddingHorizontal: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
         {!embedded && <Text style={s.h1}>{T.workout.title}</Text>}
         {workout.split_name ? <Text style={s.split}>{workout.split_name}</Text> : null}
-        {embedded && navigation ? (
-          <Pressable onPress={() => navigation.navigate('ExerciseLog')} style={s.cardio} accessibilityRole="button">
-            <Ionicons name="fitness-outline" size={18} color={C.deep} />
-            <Text style={s.cardioText}>{t(language, 'exercise.log_exercise')}</Text>
-            <Ionicons name="chevron-forward" size={16} color={C.muted} />
-          </Pressable>
+        {embedded && session ? (
+          <View style={s.todayCard}>
+            <Text style={s.todayLabel}>{t(language, 'planx.today_session')}{session.duration_min ? ` · ${session.duration_min} min` : ''}</Text>
+            <Text style={s.todayTitle}>{session.key} · {session.title}</Text>
+            <Text style={s.todaySub}>{session.exercises.length} {T.home.exercises} · {totalSets} {T.workout.sets}</Text>
+            <Pressable onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, exY.current - 12), animated: true })} accessibilityRole="button" style={s.startBtn}>
+              <Text style={s.startText}>{t(language, 'planx.start_workout')}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {/* Semana: o que cai em cada dia, hoje marcado. */}
@@ -152,6 +157,7 @@ export default function WorkoutScreen({ navigation, embedded }) {
                 }}
               />
             ) : null}
+            <View onLayout={e => { exY.current = e.nativeEvent.layout.y; }} />
             {session.warmup ? <Text style={s.warm}><Text style={s.warmLabel}>{T.workout.warmup}  </Text>{session.warmup}</Text> : null}
             {session.exercises.map(ex => (
               <Exercise key={ex.key} ex={ex} T={T} logged={logged} last={state.last[ex.key]} best={state.best[ex.key]} onToggle={toggleSet} />
@@ -164,6 +170,12 @@ export default function WorkoutScreen({ navigation, embedded }) {
           <View style={s.note}><Text style={s.noteTitle}>{T.workout.progression}</Text><Text style={s.noteText}>{workout.progression}</Text></View>
         ) : null}
         <WeekChart sessions={state.sessions} T={T} />
+        {embedded && navigation ? (
+          <Pressable onPress={() => navigation.navigate('ExerciseLog')} style={s.cardioCard} accessibilityRole="button">
+            <Text style={s.cardioLabel}>{t(language, 'planx.cardio_title')}</Text>
+            <Text style={s.cardioBody}>{t(language, 'planx.cardio_body')}</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
       {timer && <RestTimer timer={timer} T={T} onClose={() => setTimer(null)} bottom={insets.bottom} />}
     </View>
@@ -380,8 +392,15 @@ const s = StyleSheet.create({
   timerSkip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' },
   timerSkipText: { color: '#fff', fontSize: 14, ...font('bold') },
   emptyTitle: { fontSize: 20, color: C.ink, ...font('heading') },
-  cardio: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.card, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, marginTop: 12 },
-  cardioText: { flex: 1, fontSize: 15, color: C.ink, ...font('bodyBold') },
+  todayCard: { backgroundColor: C.forest, borderRadius: 20, padding: 16, marginTop: 12 },
+  todayLabel: { fontSize: 12, color: '#9FD3B3', ...font('bold') },
+  todayTitle: { fontSize: 20, color: '#fff', marginTop: 4, ...font('heading') },
+  todaySub: { fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 4, ...font('body') },
+  startBtn: { alignSelf: 'flex-start', backgroundColor: C.green, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10, marginTop: 12 },
+  startText: { color: '#fff', fontSize: 14, ...font('bold') },
+  cardioCard: { backgroundColor: C.amberBg, borderRadius: 18, padding: 14, marginTop: 14 },
+  cardioLabel: { fontSize: 12, color: '#9A5A06', ...font('bold') },
+  cardioBody: { fontSize: 15, color: '#3A2604', marginTop: 3, ...font('bodyBold') },
   cta: { backgroundColor: C.forest, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 28, marginTop: 18 },
   ctaText: { color: '#fff', fontSize: 16, ...font('bold') },
 });

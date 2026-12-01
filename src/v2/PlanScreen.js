@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../context/AppContext';
 import { font } from '../theme/type';
+import { t } from '../i18n';
 import { C } from '../theme/novaqi';
 import { s2 } from './strings';
 import DietPlanScreen from './DietPlanScreen';
@@ -37,6 +38,12 @@ export default function PlanScreen({ navigation, route }) {
   return (
     <View style={s.root}>
       <View style={[s.head, { paddingTop: insets.top + 12 }]}>
+        <View style={s.titleRow}>
+          <Text style={s.title}>{t(language, 'planx.title')}</Text>
+          <Pressable onPress={() => navigation.navigate('OnboardingV2', { edit: true })} accessibilityRole="button" style={s.adjust}>
+            <Text style={s.adjustText}>{t(language, 'planx.adjust')}</Text>
+          </Pressable>
+        </View>
         <View style={s.seg}>
           {[['diet', T.tabs.diet], ['workout', T.tabs.workout]].map(([k, label]) => (
             <Pressable key={k} onPress={() => pick(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
@@ -58,9 +65,13 @@ export default function PlanScreen({ navigation, route }) {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   head: { paddingHorizontal: 18, paddingBottom: 6, alignItems: 'center' },
-  seg: { flexDirection: 'row', backgroundColor: '#E4E8E2', borderRadius: 14, padding: 3, width: '100%', maxWidth: 420 },
-  segItem: { flex: 1, paddingVertical: 10, borderRadius: 11, alignItems: 'center' },
-  segOn: { backgroundColor: C.card },
-  segText: { fontSize: 15, color: C.muted, ...font('bodyBold') },
-  segTextOn: { color: C.ink },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%', maxWidth: 720, marginBottom: 10 },
+  title: { fontSize: 26, color: C.ink, ...font('display') },
+  adjust: { backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  adjustText: { fontSize: 13, color: C.ink, ...font('bold') },
+  seg: { flexDirection: 'row', backgroundColor: '#E4E8E2', borderRadius: 999, padding: 3, width: '100%', maxWidth: 720 },
+  segItem: { flex: 1, paddingVertical: 9, borderRadius: 999, alignItems: 'center' },
+  segOn: { backgroundColor: C.forest },
+  segText: { fontSize: 14, color: C.muted, ...font('bodyBold') },
+  segTextOn: { color: '#fff' },
 });
