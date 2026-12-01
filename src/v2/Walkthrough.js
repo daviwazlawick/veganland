@@ -77,7 +77,7 @@ export function WalkthroughProvider({ children }) {
   const finish = useCallback((completed) => {
     setStepIdx(-1);
     try { completeDemo?.(); } catch {}
-    try { navigationRef.navigate('Paywall', { source: completed ? 'walkthrough_done' : 'demo_skip', currentPlan: 'free' }); } catch {}
+    try { navigationRef.navigate('Paywall', { source: 'walkthrough_done', currentPlan: 'free' }); } catch {}
   }, [completeDemo]);
 
   const next = useCallback(() => {
@@ -100,13 +100,8 @@ export function WalkthroughProvider({ children }) {
     next();
   }, [next]);
 
-  const skip = useCallback(() => {
-    if (stepIdx >= 0) logFunnelEvent('walkthrough_abandoned', { step: stepIdx + 1, id: STEPS[stepIdx]?.id }, token);
-    finish(false);
-  }, [stepIdx, token, finish]);
-
   return (
-    <WalkthroughContext.Provider value={{ stepIdx, targets, paused, register, unregister, arm, next, skip, tryIt, resume }}>
+    <WalkthroughContext.Provider value={{ stepIdx, targets, paused, register, unregister, arm, next, tryIt, resume }}>
       {children}
     </WalkthroughContext.Provider>
   );
@@ -114,7 +109,7 @@ export function WalkthroughProvider({ children }) {
 
 export function useWalkthrough() {
   const ctx = useContext(WalkthroughContext);
-  if (!ctx) return { stepIdx: -1, targets: {}, paused: false, register: () => {}, unregister: () => {}, arm: () => {}, next: () => {}, skip: () => {}, tryIt: () => {}, resume: () => {} };
+  if (!ctx) return { stepIdx: -1, targets: {}, paused: false, register: () => {}, unregister: () => {}, arm: () => {}, next: () => {}, tryIt: () => {}, resume: () => {} };
   return ctx;
 }
 
@@ -134,7 +129,7 @@ export function useTourTarget(name) {
 }
 
 export function WalkthroughOverlay() {
-  const { stepIdx, targets, paused, next, skip, tryIt } = useWalkthrough();
+  const { stepIdx, targets, paused, next, tryIt } = useWalkthrough();
   const { language } = useApp();
   if (stepIdx < 0 || stepIdx >= STEPS.length || paused) return null;
   const T = s2(language).tour;
@@ -165,7 +160,6 @@ export function WalkthroughOverlay() {
             {isTry ? (
               <Pressable onPress={next} accessibilityRole="button" style={st.skip}><Text style={st.skipText}>{T.next}</Text></Pressable>
             ) : null}
-            <Pressable onPress={skip} accessibilityRole="button" style={st.skip}><Text style={st.skipText}>{T.skip}</Text></Pressable>
           </View>
         </View>
       </View>
@@ -195,7 +189,7 @@ export function WalkthroughOverlay() {
           <Text style={st.calloutTitle}>{tr.title}</Text>
           {tr.body ? <Text style={st.calloutBody}>{tr.body}</Text> : null}
           <View style={st.calloutRow}>
-            <Pressable onPress={skip} accessibilityRole="button" style={st.ghostBtn}><Text style={st.ghostBtnText}>{T.skip}</Text></Pressable>
+            <View />
             <Pressable onPress={next} accessibilityRole="button" style={({ pressed }) => [st.nextBtn, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
               <Text style={st.nextBtnText}>{nextLabel}</Text>
             </Pressable>
