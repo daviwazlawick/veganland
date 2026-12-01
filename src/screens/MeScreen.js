@@ -103,19 +103,22 @@ export default function MeScreen({ navigation }) {
           {!HIDE_REFERRAL && <ListRow icon="gift-outline" label={t(language, 'referral.profile_card_title')} sub={inviteSub} onPress={() => navigation.navigate('Referral')} />}
           <ListRow icon="language-outline" label={t(language, 'me.prefs')} value={curLang?.name} onPress={() => setLangOpen(true)} />
           <ListRow icon="shield-checkmark-outline" label={t(language, 'me.account')} onPress={() => setAccOpen(true)} />
+          {userType === 'admin' && <ListRow icon="shield-outline" label="Admin Panel" onPress={openAdmin} />}
+        </ListGroup>
+
+        <ListGroup style={{ marginTop: 14 }}>
+          <ListRow icon="log-out-outline" label={t(language, 'profile.sign_out')} onPress={logout} danger chevron={false} />
         </ListGroup>
         <Text style={s.about}>{t(language, 'profile.about_text')}</Text>
       </ScrollView>
 
       <BottomSheet visible={accOpen} onClose={() => setAccOpen(false)} title={t(language, 'me.account')}>
         <ListGroup>
-          {userType === 'admin' && <ListRow icon="shield-outline" label="Admin Panel" onPress={openAdmin} />}
           <ListRow icon="document-text-outline" label={t(language, 'profile.terms')} onPress={() => WebBrowser.openBrowserAsync(`${legalBase}/terms`)} />
           <ListRow icon="lock-closed-outline" label={t(language, 'profile.privacy')} onPress={() => WebBrowser.openBrowserAsync(`${legalBase}/privacy`)} />
           <ListRow icon="information-circle-outline" label={t(language, 'profile.imprint')} onPress={() => WebBrowser.openBrowserAsync(`${legalBase}/imprint`)} />
         </ListGroup>
         <ListGroup>
-          <ListRow icon="log-out-outline" label={t(language, 'profile.sign_out')} onPress={() => { setAccOpen(false); logout(); }} danger chevron={false} />
           <ListRow icon="trash-outline" label={t(language, 'profile.delete_account')} onPress={() => { setAccOpen(false); navigation.navigate('DeleteAccount'); }} danger chevron={false} />
         </ListGroup>
       </BottomSheet>
