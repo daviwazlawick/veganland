@@ -215,7 +215,7 @@ function Exercise({ ex, T, logged, last, best, onToggle }) {
         <View style={{ width: 48 }} />
       </View>
       {Array.from({ length: n }, (_, i) => (
-        <SetRow key={i} i={i} ex={ex} done={loggedSets[i]} prev={i > 0 ? loggedSets[i - 1] : null} ref0={lastSets[i] || lastSets[lastSets.length - 1]} top={top} onToggle={onToggle} />
+        <SetRow key={i} T={T} i={i} ex={ex} done={loggedSets[i]} prev={i > 0 ? loggedSets[i - 1] : null} ref0={lastSets[i] || lastSets[lastSets.length - 1]} top={top} onToggle={onToggle} />
       ))}
       {beatAll ? (
         <View style={s.up}><Ionicons name="trending-up" size={16} color="#9A5A06" /><Text style={s.upText}>{T.workout.up}</Text></View>
@@ -224,7 +224,7 @@ function Exercise({ ex, T, logged, last, best, onToggle }) {
   );
 }
 
-function SetRow({ i, ex, done, prev, ref0, top, onToggle }) {
+function SetRow({ T, i, ex, done, prev, ref0, top, onToggle }) {
   const [w, setW] = useState(done ? fmtKg(done.weight_kg) : ref0?.weight_kg != null ? fmtKg(ref0.weight_kg) : '');
   const [r, setR] = useState(done ? String(done.reps ?? '') : top ? String(top) : '');
   useEffect(() => { if (done) { setW(fmtKg(done.weight_kg)); setR(String(done.reps ?? '')); } }, [!!done]);
@@ -236,10 +236,10 @@ function SetRow({ i, ex, done, prev, ref0, top, onToggle }) {
     <View style={s.setRow}>
       <Text style={s.setIdx}>{i + 1}</Text>
       <TextInput value={w} onChangeText={setW} keyboardType="decimal-pad" inputMode="decimal" placeholder="0" placeholderTextColor="#AEB8B1"
-        editable={!done} accessibilityLabel={`kg série ${i + 1}`} selectTextOnFocus
+        editable={!done} accessibilityLabel={T.workout.a11ySetKg(i + 1)} selectTextOnFocus
         style={[s.setInput, done && s.setInputDone, Platform.OS === 'web' ? { outlineStyle: 'none' } : null]} />
       <TextInput value={r} onChangeText={setR} keyboardType="number-pad" inputMode="numeric" placeholder="0" placeholderTextColor="#AEB8B1"
-        editable={!done} accessibilityLabel={`reps série ${i + 1}`} selectTextOnFocus
+        editable={!done} accessibilityLabel={T.workout.a11ySetReps(i + 1)} selectTextOnFocus
         style={[s.setInput, done && s.setInputDone, Platform.OS === 'web' ? { outlineStyle: 'none' } : null]} />
       <Pressable onPress={() => onToggle(ex, i, num(w), num(r))} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: !!done }}
         style={({ pressed }) => [s.check, { backgroundColor: done ? C.green : '#E4E8E2', transform: [{ scale: pressed ? 0.94 : 1 }] }]}>

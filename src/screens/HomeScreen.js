@@ -514,7 +514,7 @@ export default function HomeScreen({ navigation }) {
               <Ionicons name="water" size={20} color="#0891B2" />
               <Text style={waterStyles.title}>{t(language, 'nutrition.water')}</Text>
               {Math.round(todayTotals.water_ml || 0) > 0 && (
-                <Text style={waterStyles.todayBadge}>{Math.round(todayTotals.water_ml)} ml hoje</Text>
+                <Text style={waterStyles.todayBadge}>{t(language, 'nutrition.water_today', { ml: Math.round(todayTotals.water_ml) })}</Text>
               )}
             </View>
             <View style={waterStyles.presetGrid}>
@@ -527,7 +527,7 @@ export default function HomeScreen({ navigation }) {
                 >
                   <Ionicons name="water" size={18} color="#0891B2" style={{ opacity: 0.7 + p.ml / 2500 }} />
                   <Text style={waterStyles.presetMl}>{p.ml} ml</Text>
-                  <Text style={waterStyles.presetCups}>{p.cups} {p.cups === '1' ? 'copo' : 'copos'}</Text>
+                  <Text style={waterStyles.presetCups}>{p.cups} {t(language, p.cups === '1' ? 'nutrition.cup' : 'nutrition.cups')}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -536,7 +536,7 @@ export default function HomeScreen({ navigation }) {
                 style={waterStyles.customInput}
                 value={customWaterMl}
                 onChangeText={setCustomWaterMl}
-                placeholder="Outro (ml)"
+                placeholder={t(language, 'nutrition.water_other_placeholder')}
                 placeholderTextColor="#9CA3AF"
                 keyboardType="number-pad"
                 maxLength={5}

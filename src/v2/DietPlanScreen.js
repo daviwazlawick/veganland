@@ -80,7 +80,7 @@ export default function DietPlanScreen({ navigation }) {
       </View>
 
       <View style={s.hero}>
-        <Ring value={eaten.kcal} max={t.calories_kcal} />
+        <Ring value={eaten.kcal} max={t.calories_kcal} of={T.diet.of} />
         <View style={{ flex: 1, marginLeft: 18 }}>
           <Text style={s.heroLeft}>{Math.max(0, Math.round(t.calories_kcal - eaten.kcal))}</Text>
           <Text style={s.heroLeftLabel}>kcal {T.diet.left}</Text>
@@ -151,7 +151,7 @@ export default function DietPlanScreen({ navigation }) {
   );
 }
 
-function Ring({ value, max }) {
+function Ring({ value, max, of }) {
   const k = useTween(Math.min(1, max ? value / max : 0), 900);
   const r = 46, c = 2 * Math.PI * r;
   return (
@@ -162,7 +162,7 @@ function Ring({ value, max }) {
           strokeDasharray={`${c * k} ${c}`} transform="rotate(-90 58 58)" />
       </Svg>
       <Text style={s.ringNum}>{Math.round(value)}</Text>
-      <Text style={s.ringOf}>de {max}</Text>
+      <Text style={s.ringOf}>{of} {max}</Text>
     </View>
   );
 }

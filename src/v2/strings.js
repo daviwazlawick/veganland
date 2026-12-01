@@ -139,6 +139,7 @@ const pt = {
     remake: 'Refazer plano',
     empty: 'Você ainda não tem plano.',
     makePlan: 'Montar meu plano',
+    of: 'de',
     items: n => `${n} itens`,
   },
   workout: {
@@ -167,8 +168,10 @@ const pt = {
     endConfirm: (d, t) => `Encerrar com ${d} de ${t} séries? As calorias serão contadas só pelo que foi feito.`,
     endOk: 'Encerrar',
     endCancel: 'Continuar treino',
+    a11ySetKg: n => `kg série ${n}`,
+    a11ySetReps: n => `reps série ${n}`,
   },
-  home: { workoutToday: 'Treino de hoje', restToday: 'Descanso hoje', nextMeal: 'Próxima refeição', open: 'Abrir' },
+  home: { exercises: 'exercícios', workoutToday: 'Treino de hoje', restToday: 'Descanso hoje', nextMeal: 'Próxima refeição', open: 'Abrir' },
   tour: {
     start: 'Começar',
     next: 'Próximo',
@@ -344,6 +347,7 @@ const en = {
     remake: 'Rebuild plan',
     empty: 'You don’t have a plan yet.',
     makePlan: 'Build my plan',
+    of: 'of',
     items: n => `${n} items`,
   },
   workout: {
@@ -372,8 +376,10 @@ const en = {
     endConfirm: (d, t) => `End with ${d} of ${t} sets done? Calories will count only what you did.`,
     endOk: 'End',
     endCancel: 'Keep training',
+    a11ySetKg: n => `kg set ${n}`,
+    a11ySetReps: n => `reps set ${n}`,
   },
-  home: { workoutToday: 'Today’s workout', restToday: 'Rest today', nextMeal: 'Next meal', open: 'Open' },
+  home: { exercises: 'exercises', workoutToday: 'Today’s workout', restToday: 'Rest today', nextMeal: 'Next meal', open: 'Open' },
   tour: {
     start: 'Start',
     next: 'Next',
@@ -549,6 +555,7 @@ const es = {
     remake: 'Rehacer plan',
     empty: 'Aún no tienes plan.',
     makePlan: 'Montar mi plan',
+    of: 'de',
     items: n => `${n} elementos`,
   },
   workout: {
@@ -577,8 +584,10 @@ const es = {
     endConfirm: (d, t) => `¿Terminar con ${d} de ${t} series hechas? Las calorías contarán solo lo hecho.`,
     endOk: 'Terminar',
     endCancel: 'Seguir entrenando',
+    a11ySetKg: n => `kg serie ${n}`,
+    a11ySetReps: n => `reps serie ${n}`,
   },
-  home: { workoutToday: 'Entreno de hoy', restToday: 'Descanso hoy', nextMeal: 'Próxima comida', open: 'Abrir' },
+  home: { exercises: 'ejercicios', workoutToday: 'Entreno de hoy', restToday: 'Descanso hoy', nextMeal: 'Próxima comida', open: 'Abrir' },
   tour: {
     start: 'Empezar',
     next: 'Siguiente',
@@ -754,6 +763,7 @@ const fr = {
     remake: 'Refaire le plan',
     empty: 'Tu n’as pas encore de plan.',
     makePlan: 'Créer mon plan',
+    of: 'sur',
     items: n => `${n} éléments`,
   },
   workout: {
@@ -782,8 +792,10 @@ const fr = {
     endConfirm: (d, t) => `Terminer avec ${d} sur ${t} séries faites ? Les calories compteront seulement ce qui a été fait.`,
     endOk: 'Terminer',
     endCancel: 'Continuer',
+    a11ySetKg: n => `kg série ${n}`,
+    a11ySetReps: n => `reps série ${n}`,
   },
-  home: { workoutToday: 'Séance du jour', restToday: 'Repos aujourd’hui', nextMeal: 'Prochain repas', open: 'Ouvrir' },
+  home: { exercises: 'exercices', workoutToday: 'Séance du jour', restToday: 'Repos aujourd’hui', nextMeal: 'Prochain repas', open: 'Ouvrir' },
   tour: {
     start: 'Commencer',
     next: 'Suivant',
@@ -959,6 +971,7 @@ const de = {
     remake: 'Plan neu erstellen',
     empty: 'Du hast noch keinen Plan.',
     makePlan: 'Meinen Plan erstellen',
+    of: 'von',
     items: n => `${n} Einträge`,
   },
   workout: {
@@ -987,8 +1000,10 @@ const de = {
     endConfirm: (d, t) => `Mit ${d} von ${t} erledigten Sätzen beenden? Die Kalorien zählen nur das Erledigte.`,
     endOk: 'Beenden',
     endCancel: 'Weitertrainieren',
+    a11ySetKg: n => `kg Satz ${n}`,
+    a11ySetReps: n => `Wdh. Satz ${n}`,
   },
-  home: { workoutToday: 'Heutiges Training', restToday: 'Heute Pause', nextMeal: 'Nächste Mahlzeit', open: 'Öffnen' },
+  home: { exercises: 'Übungen', workoutToday: 'Heutiges Training', restToday: 'Heute Pause', nextMeal: 'Nächste Mahlzeit', open: 'Öffnen' },
   tour: {
     start: 'Los',
     next: 'Weiter',
@@ -1164,6 +1179,7 @@ const it = {
     remake: 'Rifai il piano',
     empty: 'Non hai ancora un piano.',
     makePlan: 'Crea il mio piano',
+    of: 'su',
     items: n => `${n} elementi`,
   },
   workout: {
@@ -1192,8 +1208,10 @@ const it = {
     endConfirm: (d, t) => `Terminare con ${d} di ${t} serie fatte? Le calorie conteranno solo quello che hai fatto.`,
     endOk: 'Termina',
     endCancel: 'Continua',
+    a11ySetKg: n => `kg serie ${n}`,
+    a11ySetReps: n => `reps serie ${n}`,
   },
-  home: { workoutToday: 'Allenamento di oggi', restToday: 'Riposo oggi', nextMeal: 'Prossimo pasto', open: 'Apri' },
+  home: { exercises: 'esercizi', workoutToday: 'Allenamento di oggi', restToday: 'Riposo oggi', nextMeal: 'Prossimo pasto', open: 'Apri' },
   tour: {
     start: 'Inizia',
     next: 'Avanti',

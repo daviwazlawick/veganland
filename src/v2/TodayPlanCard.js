@@ -26,7 +26,7 @@ export default function TodayPlanCard({ navigation }) {
       <Pressable onPress={() => navigation.navigate('Workout')} style={({ pressed }) => [s.card, s.dark, { transform: [{ scale: pressed ? 0.98 : 1 }] }]} accessibilityRole="button">
         <Text style={s.labelDark}>{session ? T.home.workoutToday : T.home.restToday}</Text>
         <Text style={s.bigDark} numberOfLines={2}>{session ? `${session.key}  ${session.title}` : plan.workout?.split_name}</Text>
-        {session ? <Text style={s.subDark}>{session.exercises?.length} exercícios   {session.duration_min || ''} min</Text> : null}
+        {session ? <Text style={s.subDark}>{session.exercises?.length} {T.home.exercises}   {session.duration_min || ''} min</Text> : null}
       </Pressable>
       <Pressable onPress={() => navigation.navigate('Plan')} style={({ pressed }) => [s.card, s.light, { transform: [{ scale: pressed ? 0.98 : 1 }] }]} accessibilityRole="button">
         <Text style={s.label}>{T.home.nextMeal}</Text>
