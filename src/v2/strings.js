@@ -187,6 +187,7 @@ const pt = {
     sample: 'Ver exemplo',
     try_scan: { title: 'Experimenta agora: escaneia um produto', body: 'Aponta a câmara a um código de barras ou rótulo e vê em segundos se cabe na tua dieta.' },
     try_plate: { title: 'Experimenta agora: fotografa um prato', body: 'A IA identifica cada alimento e soma os macros. Sem prato à mão, vê um exemplo.' },
+    ready: { title: 'Tudo pronto!', body: 'O teu teste é grátis e podes cancelar a qualquer momento — nada é cobrado durante o período de teste. Só falta começar!' },
   },
   tourSlides: {
     hintTap: 'Toca aqui',
@@ -398,6 +399,7 @@ const en = {
     sample: 'See an example',
     try_scan: { title: 'Try it now: scan a product', body: 'Point the camera at a barcode or label and see in seconds whether it fits your diet.' },
     try_plate: { title: 'Try it now: photograph a plate', body: 'The AI identifies each food and adds up the macros. No plate handy? See an example.' },
+    ready: { title: 'All set!', body: 'Your trial is free and you can cancel anytime — nothing is charged during the trial. All that\'s left is to start!' },
   },
   tourSlides: {
     hintTap: 'Tap here',
@@ -609,6 +611,7 @@ const es = {
     sample: 'Ver un ejemplo',
     try_scan: { title: 'Pruébalo ahora: escanea un producto', body: 'Apunta la cámara a un código de barras o etiqueta y mira en segundos si encaja con tu dieta.' },
     try_plate: { title: 'Pruébalo ahora: fotografía un plato', body: 'La IA identifica cada alimento y suma los macros. ¿Sin plato a mano? Mira un ejemplo.' },
+    ready: { title: '¡Todo listo!', body: 'Tu prueba es gratis y puedes cancelar cuando quieras: no se cobra nada durante el periodo de prueba. ¡Solo falta empezar!' },
   },
   tourSlides: {
     hintTap: 'Toca aquí',
@@ -820,6 +823,7 @@ const fr = {
     sample: 'Voir un exemple',
     try_scan: { title: 'Essaie maintenant : scanne un produit', body: 'Vise un code-barres ou une étiquette et vois en quelques secondes si ça rentre dans ton régime.' },
     try_plate: { title: 'Essaie maintenant : photographie un plat', body: 'L’IA identifie chaque aliment et additionne les macros. Pas de plat sous la main ? Vois un exemple.' },
+    ready: { title: 'Tout est prêt !', body: 'Ton essai est gratuit et tu peux annuler à tout moment : rien n’est facturé pendant la période d’essai. Il ne reste qu’à commencer !' },
   },
   tourSlides: {
     hintTap: 'Appuie ici',
@@ -1031,6 +1035,7 @@ const de = {
     sample: 'Beispiel ansehen',
     try_scan: { title: 'Probier es jetzt: Produkt scannen', body: 'Richte die Kamera auf einen Barcode oder ein Etikett und sieh in Sekunden, ob es zu deiner Ernährung passt.' },
     try_plate: { title: 'Probier es jetzt: Teller fotografieren', body: 'Die KI erkennt jedes Lebensmittel und addiert die Makros. Kein Teller zur Hand? Sieh dir ein Beispiel an.' },
+    ready: { title: 'Alles bereit!', body: 'Dein Test ist kostenlos und du kannst jederzeit kündigen – während der Testphase wird nichts abgebucht. Jetzt nur noch starten!' },
   },
   tourSlides: {
     hintTap: 'Hier tippen',
@@ -1242,6 +1247,7 @@ const it = {
     sample: 'Vedi un esempio',
     try_scan: { title: 'Provalo ora: scansiona un prodotto', body: 'Inquadra un codice a barre o un’etichetta e scopri in pochi secondi se rientra nella tua dieta.' },
     try_plate: { title: 'Provalo ora: fotografa un piatto', body: 'L’IA riconosce ogni alimento e somma i macro. Nessun piatto a portata di mano? Vedi un esempio.' },
+    ready: { title: 'Tutto pronto!', body: 'La tua prova è gratuita e puoi annullare in qualsiasi momento: durante la prova non viene addebitato nulla. Manca solo iniziare!' },
   },
   tourSlides: {
     hintTap: 'Tocca qui',

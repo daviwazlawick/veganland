@@ -23,6 +23,7 @@ const STEPS = [
   { id: 'workout',  kind: 'card', route: 'Plan', params: { tab: 'workout' } },
   { id: 'progress', kind: 'card', route: 'Progress' },
   { id: 'me',       kind: 'card', route: 'Profile' },
+  { id: 'ready',    kind: 'card', route: 'Home' },
 ];
 
 export function WalkthroughProvider({ children }) {
@@ -137,7 +138,7 @@ export function WalkthroughOverlay() {
   const tr = T[step.id] || { title: '', body: '' };
   const last = stepIdx === STEPS.length - 1;
   const isTry = step.kind === 'try';
-  const nextLabel = step.kind === 'modal' ? T.start : last ? T.done : T.next;
+  const nextLabel = step.kind === 'modal' || step.id === 'ready' ? T.start : T.next;
   const progress = `${stepIdx + 1}/${STEPS.length}`;
   const { width: W, height: H } = Dimensions.get('window');
   const tgt = step.kind === 'spot' ? targets[step.target] : null;
