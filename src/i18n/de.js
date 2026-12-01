@@ -1067,4 +1067,8 @@ export default {
     precise: "Mach deinen Plan genauer",
     subscription: "Abo",
   },
+  reminder: {
+    day3_title: "Mach deinen Plan genauer",
+    day3_body: "Eine Minute: Trag Maße und Vorlieben ein, um Training und Ernährung zu verfeinern.",
+  },
 };

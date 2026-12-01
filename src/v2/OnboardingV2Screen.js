@@ -18,6 +18,8 @@ import { useTween, useLoop, useColorTween, useCountUp, reducedMotion } from './a
 import { Choice, Chip, PrimaryButton, Ruler } from './ui';
 import { s2 } from './strings';
 import { v2SaveProfile, v2GeneratePlan, v2GetFitness } from './api';
+import { scheduleDay3Reminder, cancelDay3Reminder } from '../services/notificationsService';
+import { t } from '../i18n';
 
 const STORE_PREFIX = '@novaqi_v2_onboarding_';
 const MEASURES = ['neck', 'chest', 'waist', 'hips', 'arm', 'thigh', 'calf'];
@@ -203,6 +205,8 @@ export default function OnboardingV2Screen({ navigation, route }) {
     try {
       const r = await v2GeneratePlan(token, language);
       setPlan(r.plan);
+      if (precise) cancelDay3Reminder();
+      else if (!editMode) scheduleDay3Reminder({ title: t(language, 'reminder.day3_title'), body: t(language, 'reminder.day3_body'), route: 'OnboardingV2', params: { edit: true, precise: true } });
       // Persiste já o perfil principal (diet, alergias, nome) na tabela users via /auth/profile.
       // Antes isto só acontecia no onEnter — mas no fluxo locked o user sai pelo paywall e
       // nunca chamava saveProfile, deixando users.diet_id = NULL.

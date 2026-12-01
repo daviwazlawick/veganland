@@ -1067,4 +1067,8 @@ export default {
     precise: "Make your plan more precise",
     subscription: "Subscription",
   },
+  reminder: {
+    day3_title: "Make your plan more precise",
+    day3_body: "Takes a minute: add your measurements and preferences to fine-tune your workout and diet.",
+  },
 };

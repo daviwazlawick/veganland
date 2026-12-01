@@ -1067,4 +1067,8 @@ export default {
     precise: "Deixe seu plano mais preciso",
     subscription: "Assinatura",
   },
+  reminder: {
+    day3_title: "Deixe seu plano mais preciso",
+    day3_body: "Leva 1 minuto: adicione suas medidas e preferências para ajustar treino e dieta.",
+  },
 };

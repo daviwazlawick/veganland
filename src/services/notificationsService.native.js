@@ -70,3 +70,29 @@ export function setNotificationHandler() {
   // Handler already configured at module load above; this export exists so
   // both web and native share the same surface.
 }
+
+const DAY3_KIND = 'day3_precision';
+
+// Lembrete local (sem servidor): só agenda se a permissão já foi dada, uma vez por aparelho.
+export async function scheduleDay3Reminder({ title, body, route, params }) {
+  try {
+    if (!Device.isDevice) return false;
+    const perm = await Notifications.getPermissionsAsync();
+    if (perm.status !== 'granted') return false;
+    const pending = await Notifications.getAllScheduledNotificationsAsync();
+    if (pending.some(x => x.content?.data?.kind === DAY3_KIND)) return true;
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: { route, params, kind: DAY3_KIND } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3 * 24 * 3600, channelId: 'default' },
+    });
+    return true;
+  } catch { return false; }
+}
+
+export async function cancelDay3Reminder() {
+  try {
+    const pending = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(pending.filter(x => x.content?.data?.kind === DAY3_KIND)
+      .map(x => Notifications.cancelScheduledNotificationAsync(x.identifier)));
+  } catch {}
+}

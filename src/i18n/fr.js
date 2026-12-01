@@ -1067,4 +1067,8 @@ export default {
     precise: "Rends ton plan plus précis",
     subscription: "Abonnement",
   },
+  reminder: {
+    day3_title: "Rends ton plan plus précis",
+    day3_body: "Une minute : ajoute tes mesures et préférences pour affiner entraînement et alimentation.",
+  },
 };

@@ -1067,4 +1067,8 @@ export default {
     precise: "Rendi il piano più preciso",
     subscription: "Abbonamento",
   },
+  reminder: {
+    day3_title: "Rendi il piano più preciso",
+    day3_body: "Un minuto: aggiungi misure e preferenze per affinare allenamento e dieta.",
+  },
 };
