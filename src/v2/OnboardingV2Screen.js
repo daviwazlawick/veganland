@@ -609,7 +609,7 @@ function Reveal({ T, plan, name, pal, bg, insets, wide, onEnter, figure, locked,
   const d = plan?.diet || {};
   const [busy, setBusy] = useState(false);
   // CTA: null users vão para o tour demo ("Let us show you around"). Pagos saltam para Main ("Enter app").
-  const ctaLabel = locked ? (T.reveal.tourCta || 'Let us show you around') : T.reveal.cta;
+  const ctaLabel = locked ? (T.summary.tourCta || T.reveal.cta) : T.reveal.cta;
   const ctaAction = locked ? onUnlock : onEnter;
   return (
     <View style={[st.root, { backgroundColor: bg }]}>
