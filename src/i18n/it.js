@@ -1097,6 +1097,11 @@ export default {
     cardio_title: "Cardio fuori piano?",
     cardio_body: "Registra corsa, bici o camminata",
     today_session: "Allenamento di oggi",
+    ex_of: "Esercizio {{i}} di {{n}}",
+    prev: "Indietro",
+    next_ex: "Prossimo esercizio",
+    finish: "Fine",
+    close: "Chiudi",
   },
   prog: {
     title: "Progressi",

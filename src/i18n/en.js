@@ -1097,6 +1097,11 @@ export default {
     cardio_title: "Cardio outside the plan?",
     cardio_body: "Log a run, bike ride or walk",
     today_session: "Today's workout",
+    ex_of: "Exercise {{i}} of {{n}}",
+    prev: "Previous",
+    next_ex: "Next exercise",
+    finish: "Finish",
+    close: "Close",
   },
   prog: {
     title: "Progress",

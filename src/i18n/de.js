@@ -1097,6 +1097,11 @@ export default {
     cardio_title: "Cardio außerhalb des Plans?",
     cardio_body: "Lauf, Radfahren oder Spaziergang erfassen",
     today_session: "Heutiges Training",
+    ex_of: "Übung {{i}} von {{n}}",
+    prev: "Zurück",
+    next_ex: "Nächste Übung",
+    finish: "Fertig",
+    close: "Schließen",
   },
   prog: {
     title: "Fortschritt",

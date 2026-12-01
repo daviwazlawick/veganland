@@ -1,7 +1,7 @@
 // Aba Treino: a ficha gerada pela IA, com a carga de cada série marcada na hora,
 // a referência da última vez e o cronômetro de descanso.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, StyleSheet, ActivityIndicator, Platform, Vibration, Alert } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, StyleSheet, ActivityIndicator, Platform, Vibration, Alert, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,8 @@ export default function WorkoutScreen({ navigation, embedded }) {
   const [state, setState] = useState({ today: [], last: {}, best: {}, sessions: [] });
   const [timer, setTimer] = useState(null); // { until, total }
   const scrollRef = useRef(null);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  const [exIdx, setExIdx] = useState(0);
   const exY = useRef(0);
   const loggedSessionRef = useRef(null); // evita re-post ao marcar/desmarcar séries depois da sessão completa
 
@@ -71,6 +73,14 @@ export default function WorkoutScreen({ navigation, embedded }) {
     );
   }
 
+  const exDone = ex => Array.from({ length: Number(ex.sets || 3) }, (_, i) => logged[`${ex.key}#${i}`]).every(Boolean);
+  function startSession() {
+    if (!session) return;
+    const firstOpen = session.exercises.findIndex(ex => !exDone(ex));
+    setExIdx(firstOpen < 0 ? 0 : firstOpen);
+    setSessionOpen(true);
+  }
+
   const sched = Array.isArray(workout.schedule) && workout.schedule.length === 7 ? workout.schedule : null;
   const doneDates = new Set(state.sessions.map(x => String(x.local_date).slice(0, 10)));
   const totalSets = session ? session.exercises.reduce((n, e) => n + Number(e.sets || 0), 0) : 0;
@@ -86,7 +96,7 @@ export default function WorkoutScreen({ navigation, embedded }) {
             <Text style={s.todayLabel}>{t(language, 'planx.today_session')}{session.duration_min ? ` · ${session.duration_min} min` : ''}</Text>
             <Text style={s.todayTitle}>{session.key} · {session.title}</Text>
             <Text style={s.todaySub}>{session.exercises.length} {session.exercises.length === 1 ? T.home.exercise : T.home.exercises} · {totalSets} {T.workout.sets}</Text>
-            <Pressable onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, exY.current - 12), animated: true })} accessibilityRole="button" style={s.startBtn}>
+            <Pressable onPress={startSession} accessibilityRole="button" style={s.startBtn}>
               <Text style={s.startText}>{t(language, 'planx.start_workout')}</Text>
             </Pressable>
           </View>
@@ -177,7 +187,53 @@ export default function WorkoutScreen({ navigation, embedded }) {
           </Pressable>
         ) : null}
       </ScrollView>
-      {timer && <RestTimer timer={timer} T={T} onClose={() => setTimer(null)} bottom={insets.bottom} />}
+      {timer && !sessionOpen && <RestTimer timer={timer} T={T} onClose={() => setTimer(null)} bottom={insets.bottom} />}
+      {session ? (
+        <Modal visible={sessionOpen} animationType="slide" onRequestClose={() => setSessionOpen(false)}>
+          <View style={[s.root, { paddingTop: insets.top + 8 }]}>
+            <View style={s.sessTop}>
+              <Pressable onPress={() => setSessionOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t(language, 'planx.close')}>
+                <Ionicons name="close" size={26} color={C.ink} />
+              </Pressable>
+              <Text style={s.sessCount}>{t(language, 'planx.ex_of', { i: Math.min(exIdx, session.exercises.length - 1) + 1, n: session.exercises.length })}</Text>
+              <View style={{ width: 26 }} />
+            </View>
+            <View style={s.sessBar}><View style={[s.sessBarFill, { width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%` }]} /></View>
+            <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: timer ? 150 : 40, maxWidth: 720, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+              <Text style={s.sessTitle}>{session.key} · {session.title}</Text>
+              {session.exercises[Math.min(exIdx, session.exercises.length - 1)] ? (
+                <Exercise key={session.exercises[Math.min(exIdx, session.exercises.length - 1)].key} ex={session.exercises[Math.min(exIdx, session.exercises.length - 1)]} T={T} logged={logged}
+                  last={state.last[session.exercises[Math.min(exIdx, session.exercises.length - 1)].key]} best={state.best[session.exercises[Math.min(exIdx, session.exercises.length - 1)].key]} onToggle={toggleSet} />
+              ) : null}
+              {doneSets === totalSets && totalSets > 0 ? (
+                <View style={[s.restCard, { backgroundColor: C.forest }]}><Text style={[s.restTitle, { color: '#fff' }]}>{T.workout.finished}</Text></View>
+              ) : doneSets > 0 ? (
+                <EndEarlyButton
+                  T={T}
+                  doneSets={doneSets}
+                  totalSets={totalSets}
+                  onConfirm={() => {
+                    const ratio = doneSets / totalSets;
+                    const dur = Math.max(5, Math.round((Number(session.duration_min) || 45) * ratio));
+                    v2LogSession(token, date, session.key, dur, { demoMode })
+                      .then(() => { loggedSessionRef.current = `${date}#${session.key}`; setSessionOpen(false); if (!demoMode) load(); })
+                      .catch(() => {});
+                  }}
+                />
+              ) : null}
+            </ScrollView>
+            <View style={[s.sessFoot, { paddingBottom: insets.bottom + 12 }]}>
+              <Pressable disabled={exIdx <= 0} onPress={() => setExIdx(i => Math.max(0, i - 1))} accessibilityRole="button" style={[s.footBtn, exIdx <= 0 && { opacity: 0.35 }]}>
+                <Text style={s.footBtnText}>{t(language, 'planx.prev')}</Text>
+              </Pressable>
+              <Pressable onPress={() => (exIdx >= session.exercises.length - 1 ? setSessionOpen(false) : setExIdx(i => i + 1))} accessibilityRole="button" style={[s.footBtn, s.footBtnPrimary]}>
+                <Text style={[s.footBtnText, { color: '#fff' }]}>{exIdx >= session.exercises.length - 1 ? t(language, 'planx.finish') : t(language, 'planx.next_ex')}</Text>
+              </Pressable>
+            </View>
+            {timer ? <RestTimer timer={timer} T={T} onClose={() => setTimer(null)} bottom={insets.bottom + 64} /> : null}
+          </View>
+        </Modal>
+      ) : null}
     </View>
   );
 }
@@ -396,6 +452,15 @@ const s = StyleSheet.create({
   todayLabel: { fontSize: 12, color: '#9FD3B3', ...font('bold') },
   todayTitle: { fontSize: 20, color: '#fff', marginTop: 4, ...font('heading') },
   todaySub: { fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 4, ...font('body') },
+  sessTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingBottom: 10 },
+  sessCount: { fontSize: 15, color: C.ink, ...font('bold') },
+  sessBar: { height: 5, backgroundColor: C.rule, marginHorizontal: 18, borderRadius: 3, overflow: 'hidden' },
+  sessBarFill: { height: '100%', backgroundColor: C.green },
+  sessTitle: { fontSize: 22, color: C.ink, marginBottom: 12, ...font('heading') },
+  sessFoot: { flexDirection: 'row', gap: 10, paddingHorizontal: 18, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.rule, backgroundColor: C.bg },
+  footBtn: { flex: 1, borderRadius: 14, paddingVertical: 14, alignItems: 'center', backgroundColor: C.card },
+  footBtnPrimary: { backgroundColor: C.green },
+  footBtnText: { fontSize: 15, color: C.ink, ...font('bold') },
   startBtn: { alignSelf: 'flex-start', backgroundColor: C.green, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10, marginTop: 12 },
   startText: { color: '#fff', fontSize: 14, ...font('bold') },
   cardioCard: { backgroundColor: C.amberBg, borderRadius: 18, padding: 14, marginTop: 14 },
