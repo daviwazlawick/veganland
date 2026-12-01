@@ -831,7 +831,7 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
       ) : (
       <View style={s.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-          <Text style={s.backBtnText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.backBtnText)?.color || '#17221B'} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>
           {period === 'today'

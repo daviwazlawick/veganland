@@ -77,7 +77,7 @@ export default function ReferralScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backBtnText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backBtnText)?.color || '#17221B'} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(language, 'referral.title')}</Text>
         <View style={{ width: 44 }} />

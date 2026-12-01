@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   Alert, ActivityIndicator, Image, TextInput, Platform, KeyboardAvoidingView,
@@ -131,7 +132,7 @@ export default function ReportProductScreen({ navigation, route }) {
       >
         <View style={s.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn}>
-            <Text style={s.headerBtnTxt}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.headerBtnTxt)?.color || '#17221B'} />
           </TouchableOpacity>
           <Text
             style={s.headerTitle}

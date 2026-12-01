@@ -33,7 +33,7 @@ export default function DeleteAccountScreen({ navigation }) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(language, 'delete_account.title')}</Text>
         <View style={{ width: 44 }} />

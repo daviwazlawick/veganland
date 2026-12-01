@@ -146,7 +146,7 @@ export default function ProfileSetupScreen({ navigation }) {
       <View style={styles.header}>
         {step > 1 && (
           <TouchableOpacity onPress={() => setStep(s => s - 1)} style={styles.backBtn}>
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
           </TouchableOpacity>
         )}
         <View style={styles.stepTrack}>

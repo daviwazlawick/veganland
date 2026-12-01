@@ -266,7 +266,7 @@ export default function PaywallScreen({ navigation, route }) {
           <View style={styles.backBtn} />
         ) : (
           <TouchableOpacity onPress={handleClose} style={styles.backBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
           </TouchableOpacity>
         )}
         <Text style={styles.headerTitle}>{t(language, 'plans.title')}</Text>

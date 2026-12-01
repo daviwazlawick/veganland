@@ -375,7 +375,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
           onPress={() => fromWalkthroughStep ? navigation.navigate('Walkthrough') : navigation.goBack()}
           style={s.backBtn}
         >
-          <Text style={s.backBtnText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.backBtnText)?.color || '#17221B'} />
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={s.headerTitle}>{t(language, 'nutrition.plate_title')}</Text>
