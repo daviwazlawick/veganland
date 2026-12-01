@@ -1064,6 +1064,7 @@ export default {
     goals: "Goals & nutrition",
     diet: "Diet & restrictions",
     my_plan: "My plan",
+    precise: "Make your plan more precise",
     subscription: "Subscription",
   },
 };

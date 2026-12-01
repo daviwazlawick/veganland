@@ -17,7 +17,7 @@ import Figure, { paramsFromAnswers, goalParams, figureGeometry, SILHOUETTES } fr
 import { useTween, useLoop, useColorTween, useCountUp, reducedMotion } from './anim';
 import { Choice, Chip, PrimaryButton, Ruler } from './ui';
 import { s2 } from './strings';
-import { v2SaveProfile, v2GeneratePlan } from './api';
+import { v2SaveProfile, v2GeneratePlan, v2GetFitness } from './api';
 
 const STORE_PREFIX = '@novaqi_v2_onboarding_';
 const MEASURES = ['neck', 'chest', 'waist', 'hips', 'arm', 'thigh', 'calf'];
@@ -49,15 +49,21 @@ const SECTION_OF = {
 };
 const sectionOf = id => (id.startsWith('m_') ? 'medidas' : SECTION_OF[id]);
 
-function buildSteps(a) {
-  const s = ['intro_welcome', 'intro_you', 'name', 'goal', 'sex', 'age', 'height', 'weight', 'activity',
-    'intro_training', 'experience', 'days', 'session', 'place', 'focus', 'injuries',
-    'intro_food', 'diet', 'allergies', 'meals', 'cooking',
-    'intro_measures', 'measureMode'];
-  if (a.measure_mode === 'tape') s.push(...MEASURES.map(m => `m_${m}`));
-  if (a.measure_mode === 'silhouette') s.push('silhouette');
-  s.push('summary');
-  return s;
+// Duas camadas: o fluxo principal só pede o essencial; o resto vira o modo "mais preciso"
+// (Eu > Meu plano), com os valores padrão de OPTIONAL_DEFAULTS enquanto não for respondido.
+const OPTIONAL_DEFAULTS = { experience: 'some', session_min: 45, meals_per_day: 4, cooking: 'some' };
+
+function buildSteps(a, precise) {
+  if (precise) {
+    const s = ['experience', 'session', 'focus', 'injuries', 'meals', 'cooking', 'measureMode'];
+    if (a.measure_mode === 'tape') s.push(...MEASURES.map(m => `m_${m}`));
+    if (a.measure_mode === 'silhouette') s.push('silhouette');
+    s.push('summary');
+    return s;
+  }
+  return ['intro_welcome', 'intro_you', 'name', 'goal', 'sex', 'age', 'height', 'weight', 'activity',
+    'intro_training', 'days', 'place',
+    'intro_food', 'diet', 'allergies', 'summary'];
 }
 
 const REQUIRED = { goal: 'goal', sex: 'sex', activity: 'activity', experience: 'experience', days: 'days_per_week', session: 'session_min', place: 'place', diet: 'diet_id', meals: 'meals_per_day', cooking: 'cooking', measureMode: 'measure_mode', silhouette: 'silhouette' };
@@ -67,12 +73,13 @@ export default function OnboardingV2Screen({ navigation, route }) {
   const { token, user } = useAuth();
   const { refresh: refreshNutrition } = useNutrition();
   const { arm } = useWalkthrough();
-  const STORE = STORE_PREFIX + (user?.id || 'anon');
+  const STORE = STORE_PREFIX + (user?.id || 'anon') + (route?.params?.precise ? '_precise' : '');
   const T = s2(language);
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const wide = W >= 860;
   const editMode = !!route?.params?.edit;
+  const precise = editMode && !!route?.params?.precise;
 
   const [a, setA] = useState({ name: profile?.name || '', focus: [], allergy_ids: profile?.allergyIds || [], measurements: {}, diet_id: profile?.dietId || null });
   const [stepIdx, setStepIdx] = useState(0);
@@ -82,14 +89,34 @@ export default function OnboardingV2Screen({ navigation, route }) {
   const [plan, setPlan] = useState(null);
   const [loaded, setLoaded] = useState(false);
 
+  // Ao editar, parte do perfil já guardado: o servidor substitui o perfil inteiro a cada gravação,
+  // então sem isto qualquer resposta em branco apagaria o que já existia.
+  const [preloadFailed, setPreloadFailed] = useState(false);
   useEffect(() => {
-    AsyncStorage.getItem(STORE).then(raw => {
-      if (raw) { try { const s = JSON.parse(raw); if (s.a) setA(prev => ({ ...prev, ...s.a })); if (s.stepIdx) setStepIdx(s.stepIdx); } catch {} }
-    }).finally(() => setLoaded(true));
+    (async () => {
+      if (editMode) {
+        try {
+          const r = await v2GetFitness(token);
+          if (r?.profile) setA(prev => ({
+            ...prev, ...r.profile,
+            name: prev.name || r.profile.name || '',
+            diet_id: prev.diet_id || r.profile.diet_id || null,
+            allergy_ids: prev.allergy_ids?.length ? prev.allergy_ids : (r.profile.allergy_ids || []),
+            focus: Array.isArray(r.profile.focus) ? r.profile.focus : prev.focus,
+            measurements: r.profile.measurements && typeof r.profile.measurements === 'object' ? r.profile.measurements : prev.measurements,
+          }));
+        } catch { setPreloadFailed(true); }
+      }
+      try {
+        const raw = await AsyncStorage.getItem(STORE);
+        if (raw) { const s = JSON.parse(raw); if (s.a) setA(prev => ({ ...prev, ...s.a })); if (s.stepIdx) setStepIdx(s.stepIdx); }
+      } catch {}
+      setLoaded(true);
+    })();
   }, []);
   useEffect(() => { if (loaded && phase === 'form') AsyncStorage.setItem(STORE, JSON.stringify({ a, stepIdx })).catch(() => {}); }, [a, stepIdx, loaded]);
 
-  const steps = useMemo(() => buildSteps(a), [a.measure_mode]);
+  const steps = useMemo(() => buildSteps(a, precise), [a.measure_mode, precise]);
   const id = steps[Math.min(stepIdx, steps.length - 1)];
   const sec = phase === 'form' ? sectionOf(id) : 'plano';
   const pal = PAL[sec];
@@ -141,7 +168,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
   }
   function pick(k, v) {
     set(k, v);
-    setTimeout(() => { setDir(1); setStepIdx(i => Math.min(i + 1, buildSteps({ ...a, [k]: v }).length - 1)); }, reducedMotion ? 0 : 240);
+    setTimeout(() => { setDir(1); setStepIdx(i => Math.min(i + 1, buildSteps({ ...a, [k]: v }, precise).length - 1)); }, reducedMotion ? 0 : 240);
   }
 
   // Enter avança no navegador.
@@ -155,7 +182,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
   function cleanProfile() {
     const { measure_mode, ...rest } = a;
     return {
-      ...rest, measure_mode,
+      ...OPTIONAL_DEFAULTS, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null && v !== '')), measure_mode,
       age: a.age ?? age, height_cm: a.height_cm ?? height, weight_kg: a.weight_kg ?? weight,
       measurements: measure_mode === 'tape' ? a.measurements : {},
       silhouette: measure_mode === 'silhouette' ? a.silhouette : null,
@@ -166,7 +193,9 @@ export default function OnboardingV2Screen({ navigation, route }) {
   useEffect(() => {
     if (id !== 'summary' || phase !== 'form') return;
     setTargets(null);
-    v2SaveProfile(token, cleanProfile(), true).then(r => setTargets(r.targets)).catch(() => setTargets({ error: true }));
+    // Sem o perfil atual carregado não se grava nada: o servidor substitui o perfil inteiro.
+    if (editMode && preloadFailed) { setTargets({ error: true }); return; }
+    v2SaveProfile(token, cleanProfile(), !precise).then(r => setTargets(r.targets)).catch(() => setTargets({ error: true }));
   }, [id]);
 
   async function generate() {
@@ -438,7 +467,8 @@ export default function OnboardingV2Screen({ navigation, route }) {
   }
 
   // ── formulário ──────────────────────────────────────────────────────────
-  const secIdx = SECTIONS.indexOf(sec);
+  const shownSections = SECTIONS.filter(x => x === 'plano' || steps.some(sx => sectionOf(sx) === x));
+  const secIdx = shownSections.indexOf(sec);
   const inSec = steps.filter(s => sectionOf(s) === sec);
   const secProg = (inSec.indexOf(id) + 1) / inSec.length;
   const isChoiceStep = ['sex', 'activity', 'experience', 'days', 'session', 'place', 'diet', 'meals', 'cooking', 'measureMode'].includes(id);
@@ -450,7 +480,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
         <Ionicons name="chevron-back" size={26} color={fg} />
       </Pressable>
       <View style={st.bars}>
-        {SECTIONS.map((s, i) => (
+        {shownSections.map((s, i) => (
           <View key={s} style={[st.barTrack, { backgroundColor: fg + '22' }]}>
             <View style={[st.barFill, { backgroundColor: pal.bar, width: `${i < secIdx ? 100 : i === secIdx ? secProg * 100 : 0}%` }]} />
           </View>
@@ -464,7 +494,7 @@ export default function OnboardingV2Screen({ navigation, route }) {
     <PrimaryButton label={T.summary.cta} onPress={generate} disabled={!targets || targets.error} bg={pal.btnBg} fg={pal.btnFg} />
   ) : (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {(id.startsWith('m_') || id === 'injuries' || id === 'focus' || id === 'allergies' || id === 'name') && (
+      {(precise ? id !== 'summary' : (id.startsWith('m_') || id === 'allergies' || id === 'name')) && (
         <Pressable onPress={() => go(1)} hitSlop={8} style={{ paddingHorizontal: 16, paddingVertical: 12 }} accessibilityRole="button">
           <Text style={[st.skip, { color: pal.fg }]}>{T.skip}</Text>
         </Pressable>

@@ -69,6 +69,7 @@ export default function MeScreen({ navigation }) {
           <ListRow icon="flag-outline" label={t(language, 'me.goals')} onPress={() => navigation.navigate('NutritionGoals')} />
           <ListRow icon="leaf-outline" label={t(language, 'me.diet')} onPress={() => navigation.navigate('ProfileSetup')} />
           <ListRow icon="sparkles-outline" label={t(language, 'me.my_plan')} onPress={() => navigation.navigate('OnboardingV2', { edit: true })} />
+          <ListRow icon="options-outline" label={t(language, 'me.precise')} onPress={() => navigation.navigate('OnboardingV2', { edit: true, precise: true })} />
           <ListRow icon="scan-outline" label={t(language, 'home.recent_scans')} value={scanHistory.length ? String(scanHistory.length) : undefined} onPress={() => navigation.navigate('History')} />
         </ListGroup>
 

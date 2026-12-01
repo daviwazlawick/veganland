@@ -1064,6 +1064,7 @@ export default {
     goals: "Metas y nutrición",
     diet: "Dieta y restricciones",
     my_plan: "Mi plan",
+    precise: "Haz tu plan más preciso",
     subscription: "Suscripción",
   },
 };
