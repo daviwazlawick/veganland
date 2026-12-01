@@ -2320,3 +2320,19 @@ Cadeia de 3 pushes de encorajamento para users que floparam no paywall de onboar
 ### Módulo
 - `server/src/flop-recovery-notif.js` — `runFlopRecoveryNotif()` corre as 3 campanhas sequencialmente.
 - Strings em bloco `MESSAGES[campaign][lang]`, fallback `en`. Para adicionar novo locale: adicionar entrada no bloco.
+
+---
+
+## Redesign UX NovaQI — 2026-12-01 (fases 1 a 3, alinhado ao mock-up)
+
+Referência: `docs/UX_REDESIGN.md`. Só NovaQI (VeganLand deixou de ser produto). Tudo JS: sai por OTA, **exceto** a migração `047_plan_meal_key.sql` e o código de servidor (`db.js`, `fitness.js`), que precisam de `git pull` + `node server/src/migrate.js` + `pm2 restart` **antes** do OTA.
+
+- **Abas NovaQI** (`AppNavigator.js`): Hoje (`TodayScreen`), Plano (`v2/PlanScreen`: Dieta | Treino), `+` (`AddSheet`), Progresso (`ProgressScreen`), Eu (`MeScreen`). Os nomes das rotas internas **não mudaram** (`Home`, `Plan`, `Profile`) para os pushes e deep-links antigos continuarem válidos; `Diary`/`NutritionDashboard` continuam registados.
+- **Uma fonte para metas:** `NutritionContext.goals`; `src/utils/dayBalance.js` calcula o "restante" nas telas.
+- **"Comi isto"** persiste no servidor: `consumption_log.plan_meal_key` (migração 047). A Dieta e a Hoje calculam o "feito" a partir do log do dia.
+- **Onboarding em duas camadas** (`OnboardingV2Screen.js`): fluxo principal com só o essencial; `OPTIONAL_DEFAULTS` (experience `some`, session 45, meals 4, cooking `some`) aplicados só quando falta resposta. Eu › "Deixe seu plano mais preciso" abre `OnboardingV2 { edit: true, precise: true }`, que **pré-carrega o perfil do servidor** porque `PUT /v2/fitness/profile` substitui o perfil inteiro (nunca gravar sem o pré-carregar).
+- **Mini Tour** (`v2/Walkthrough.js`): dicas sobre o app real para contas sem `user_type`, 10 passos (inclui passos práticos scan/prato e o final "Tudo pronto!" com a mensagem do teste grátis), sem opção de saltar; eventos `walkthrough_step_shown/completed/try_launched`; ao terminar chama `completeDemo` e vai ao Paywall (`source: walkthrough_done`). Exemplo de prato: foto real em `assets/novaqi/sample-plate.jpg` (Pexels).
+- **Lembrete local do 3º dia** (`scheduleDay3Reminder` em `notificationsService.native.js`): só agenda se a permissão já foi dada; cancela ao concluir o modo preciso. Não testado em aparelho real.
+- **`npm run lint:i18n`** (`scripts/check-i18n.mjs`): paridade das 6 línguas + texto solto em `<Text>` (`--strict` falha).
+- **Armadilha de build web:** o `.env` do projeto tem `EXPO_PUBLIC_API_URL` de veganland.app e **vence** as variáveis do shell; para um build web de produção usar um `.env.local` com `EXPO_PUBLIC_API_URL=https://novaqi.app` (e remover depois). O Metro em modo CI não vê alterações: reiniciar o servidor para testar.
+- **Pendentes do desenho:** modo sessão em ecrã inteiro no Treino, "recordes novos" no Progresso, divisão do EditPersonal em "Meu corpo"/Metas/Perfil.
