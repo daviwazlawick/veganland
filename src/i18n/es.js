@@ -1040,4 +1040,21 @@ export default {
     alert_sent_msg: '¡Gracias! Revisaremos la información y actualizaremos el producto lo antes posible.',
     alert_error_title: 'Error',
   },
+  nav: {
+    today: "Hoy",
+    plan: "Plan",
+    progress: "Progreso",
+    me: "Yo",
+  },
+  add_sheet: {
+    title: "Registrar",
+    scan: "Escanear producto",
+    scan_sub: "Etiqueta o código de barras",
+    plate: "Foto del plato",
+    food: "Buscar comida",
+    water: "Agua",
+    exercise: "Ejercicio",
+    weight: "Peso",
+    measures: "Medidas",
+  },
 };

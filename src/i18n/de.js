@@ -1040,4 +1040,21 @@ export default {
     alert_sent_msg: 'Danke! Wir überprüfen die Info und aktualisieren das Produkt so bald wie möglich.',
     alert_error_title: 'Fehler',
   },
+  nav: {
+    today: "Heute",
+    plan: "Plan",
+    progress: "Fortschritt",
+    me: "Ich",
+  },
+  add_sheet: {
+    title: "Erfassen",
+    scan: "Produkt scannen",
+    scan_sub: "Etikett oder Barcode",
+    plate: "Foto vom Teller",
+    food: "Essen suchen",
+    water: "Wasser",
+    exercise: "Training",
+    weight: "Gewicht",
+    measures: "Maße",
+  },
 };

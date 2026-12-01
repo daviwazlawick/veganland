@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
@@ -10,7 +10,12 @@ import { font } from '../theme/type';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { Colors } from '../constants/colors';
-import { BrandFonts } from '../brand';
+import Brand, { BrandFonts } from '../brand';
+import { navigationRef } from './navigationRef';
+import AddSheet from '../components/AddSheet';
+import { logFunnelEvent } from '../services/funnelService';
+
+const isNovaQI = Brand.id === 'novaqi';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -42,7 +47,7 @@ import { PremiumIcon } from '../components/ui';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
-export const navigationRef = createNavigationContainerRef();
+export { navigationRef };
 
 const TABS = {
   Home:    { icon: 'home' },
@@ -63,7 +68,7 @@ function TabIcon({ name, focused }) {
 }
 
 // Aba do meio: não é tela, é o atalho fixo pro Scan (a ação principal do app).
-function ScanTabButton({ onPress, label }) {
+function ScanTabButton({ onPress, label, icon = 'scan-outline' }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <TouchableOpacity
@@ -77,7 +82,7 @@ function ScanTabButton({ onPress, label }) {
           alignItems: 'center', justifyContent: 'center',
         }}
       >
-        <Ionicons name="scan-outline" size={24} color={Colors.white} />
+        <Ionicons name={icon} size={icon === 'add' ? 30 : 24} color={Colors.white} />
       </TouchableOpacity>
     </View>
   );
@@ -88,7 +93,9 @@ function EmptyTab() { return null; }
 function MainTabs() {
   const { language } = useApp();
   const insets = useSafeAreaInsets();
+  const [addOpen, setAddOpen] = useState(false);
   return (
+    <>
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
@@ -111,7 +118,7 @@ function MainTabs() {
       <Tab.Screen
         name="Home"
         component={HomeScreen}
-        options={{ tabBarLabel: t(language, 'home.tab_home') }}
+        options={{ tabBarLabel: t(language, isNovaQI ? 'nav.today' : 'home.tab_home') }}
       />
       <Tab.Screen
         name="Plan"
@@ -122,12 +129,15 @@ function MainTabs() {
         name="ScanTab"
         component={EmptyTab}
         listeners={({ navigation }) => ({
-          tabPress: (e) => { e.preventDefault(); navigation.navigate('Scan'); },
+          tabPress: (e) => {
+            e.preventDefault();
+            if (isNovaQI) { logFunnelEvent('add_sheet_open'); setAddOpen(true); } else navigation.navigate('Scan');
+          },
         })}
         options={{
           tabBarLabel: () => null,
           tabBarButton: (props) => (
-            <ScanTabButton onPress={props.onPress} label={t(language, 'nutrition.plate_scan_btn')} />
+            <ScanTabButton onPress={props.onPress} label={t(language, isNovaQI ? 'add_sheet.title' : 'nutrition.plate_scan_btn')} icon={isNovaQI ? 'add' : 'scan-outline'} />
           ),
         }}
       />
@@ -139,9 +149,11 @@ function MainTabs() {
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{ tabBarLabel: t(language, 'home.tab_profile') }}
+        options={{ tabBarLabel: t(language, isNovaQI ? 'nav.me' : 'home.tab_profile') }}
       />
     </Tab.Navigator>
+    {isNovaQI ? <AddSheet visible={addOpen} onClose={() => setAddOpen(false)} /> : null}
+    </>
   );
 }
 

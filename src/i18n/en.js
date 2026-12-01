@@ -1040,4 +1040,21 @@ export default {
     alert_sent_msg: 'Thank you! We’ll review the info and update the product as soon as possible.',
     alert_error_title: 'Error',
   },
+  nav: {
+    today: "Today",
+    plan: "Plan",
+    progress: "Progress",
+    me: "Me",
+  },
+  add_sheet: {
+    title: "Log",
+    scan: "Scan product",
+    scan_sub: "Label or barcode",
+    plate: "Plate photo",
+    food: "Search food",
+    water: "Water",
+    exercise: "Exercise",
+    weight: "Weight",
+    measures: "Measurements",
+  },
 };
