@@ -14,6 +14,7 @@ import { useNutrition } from '../context/NutritionContext';
 import { logFunnelEvent } from '../services/funnelService';
 import { font } from '../theme/type';
 import { s3 } from './strings.walkthrough';
+import { s2 } from './strings';
 
 const C = {
   bg: '#0E1B14',
@@ -313,13 +314,14 @@ function Step6({ T }) {
 }
 
 function Step7({ T }) {
+  const { language } = useApp();
   return (
     <View style={{ width: '100%', alignItems: 'center' }}>
       <Header title={T.s7.title} body={T.s7.body} />
       <View style={st.phoneMock}>
         <View style={st.phoneScreen}>
           <View style={st.phoneHeader}>
-            <Text style={st.phoneTitle}>Profile</Text>
+            <Text style={st.phoneTitle}>{s2(language).tabs.profile}</Text>
           </View>
           <View style={st.phoneRow}>
             <Ionicons name="person-circle-outline" size={28} color={C.muted} />

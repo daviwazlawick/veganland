@@ -380,13 +380,13 @@ export default function EditPersonalScreen({ navigation }) {
                 <View style={styles.bmrItem}>
                   <Text style={styles.bmrValue}>{bmrInfo.bmr}</Text>
                   <Text style={styles.bmrLabel}>{t(language, 'nutrition.bmr_label')}</Text>
-                  <Text style={styles.bmrUnit}>kcal/dia</Text>
+                  <Text style={styles.bmrUnit}>{t(language, 'nutrition.kcal_per_day')}</Text>
                 </View>
                 <View style={styles.bmrDivider} />
                 <View style={styles.bmrItem}>
                   <Text style={styles.bmrValue}>{bmrInfo.tdee}</Text>
                   <Text style={styles.bmrLabel}>{t(language, 'nutrition.tdee_label')}</Text>
-                  <Text style={styles.bmrUnit}>kcal/dia</Text>
+                  <Text style={styles.bmrUnit}>{t(language, 'nutrition.kcal_per_day')}</Text>
                 </View>
               </View>
             </View>

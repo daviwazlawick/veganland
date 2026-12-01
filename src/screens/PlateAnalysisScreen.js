@@ -487,7 +487,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
                   ))}
 
                   <View style={s.totalRow}>
-                    <Text style={s.totalLabel}>Total</Text>
+                    <Text style={s.totalLabel}>{t(language, 'nutrition.total')}</Text>
                     <Text style={s.totalValue}>{Math.round(liveTotal.calories_kcal)} kcal</Text>
                   </View>
 
@@ -619,15 +619,15 @@ export default function PlateAnalysisScreen({ navigation, route }) {
 
                 <View style={s.modalRow3}>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.modalLabel}>Prot (g)</Text>
+                    <Text style={s.modalLabel}>{t(language, 'nutrition.protein')} (g)</Text>
                     <TextInput style={s.modalInput} value={editDraft.protein_g} onChangeText={v => setEditDraft(d => ({ ...d, protein_g: v }))} placeholder="0" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.modalLabel}>Carbs (g)</Text>
+                    <Text style={s.modalLabel}>{t(language, 'nutrition.carbs')} (g)</Text>
                     <TextInput style={s.modalInput} value={editDraft.carbs_g} onChangeText={v => setEditDraft(d => ({ ...d, carbs_g: v }))} placeholder="0" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.modalLabel}>Fat (g)</Text>
+                    <Text style={s.modalLabel}>{t(language, 'nutrition.fat')} (g)</Text>
                     <TextInput style={s.modalInput} value={editDraft.fat_g} onChangeText={v => setEditDraft(d => ({ ...d, fat_g: v }))} placeholder="0" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
                 </View>

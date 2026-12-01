@@ -1086,7 +1086,7 @@ export default function NutritionDashboardScreen({ navigation, route }) {
               <Text style={s.saveBtnText}>{savingWeight ? '…' : t(language, 'nutrition.weight_log_btn')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setWeightModal(false)} style={s.cancelBtn}>
-              <Text style={s.cancelText}>Cancel</Text>
+              <Text style={s.cancelText}>{t(language, 'nutrition.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
@@ -1152,7 +1152,7 @@ export default function NutritionDashboardScreen({ navigation, route }) {
 
                 <View style={s.numRow}>
                   <View style={s.numField}>
-                    <Text style={[s.numLabel, gramsError && s.numLabelError]}>Grams *</Text>
+                    <Text style={[s.numLabel, gramsError && s.numLabelError]}>{t(language, 'nutrition.grams_required_label')}</Text>
                     <TextInput
                       style={[s.numInput, gramsError && s.numInputError]}
                       value={addEntry.grams}
@@ -1172,17 +1172,17 @@ export default function NutritionDashboardScreen({ navigation, route }) {
 
                 <View style={s.numRow}>
                   <View style={s.numField}>
-                    <Text style={s.numLabel}>Protein g</Text>
+                    <Text style={s.numLabel}>{t(language, 'nutrition.protein')} (g)</Text>
                     <TextInput style={s.numInput} value={addEntry.protein} onChangeText={v => setAddEntry(p => ({ ...p, protein: v }))}
                       placeholder="—" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
                   <View style={s.numField}>
-                    <Text style={s.numLabel}>Fat g</Text>
+                    <Text style={s.numLabel}>{t(language, 'nutrition.fat')} (g)</Text>
                     <TextInput style={s.numInput} value={addEntry.fat} onChangeText={v => setAddEntry(p => ({ ...p, fat: v }))}
                       placeholder="—" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
                   <View style={s.numField}>
-                    <Text style={s.numLabel}>Carbs g</Text>
+                    <Text style={s.numLabel}>{t(language, 'nutrition.carbs')} (g)</Text>
                     <TextInput style={s.numInput} value={addEntry.carbs} onChangeText={v => setAddEntry(p => ({ ...p, carbs: v }))}
                       placeholder="—" placeholderTextColor="#94a3b8" keyboardType="decimal-pad" />
                   </View>
@@ -1211,7 +1211,7 @@ export default function NutritionDashboardScreen({ navigation, route }) {
                   <Text style={s.saveBtnText}>{savingEntry ? '…' : t(language, 'nutrition.save')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => { Keyboard.dismiss(); setAddModal(false); }} style={s.cancelBtn}>
-                  <Text style={s.cancelText}>Cancel</Text>
+                  <Text style={s.cancelText}>{t(language, 'nutrition.cancel')}</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>

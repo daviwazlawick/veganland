@@ -214,13 +214,13 @@ export default function ProfileScreen({ navigation }) {
                 <View style={s.bmrItem}>
                   <Text style={s.bmrValue}>{bmrInfo.bmr}</Text>
                   <Text style={s.bmrLabel}>{t(language, 'nutrition.bmr_label')}</Text>
-                  <Text style={s.bmrUnit}>kcal/dia</Text>
+                  <Text style={s.bmrUnit}>{t(language, 'nutrition.kcal_per_day')}</Text>
                 </View>
                 <View style={s.bmrDivider} />
                 <View style={s.bmrItem}>
                   <Text style={s.bmrValue}>{bmrInfo.tdee}</Text>
                   <Text style={s.bmrLabel}>{t(language, 'nutrition.tdee_label')}</Text>
-                  <Text style={s.bmrUnit}>kcal/dia</Text>
+                  <Text style={s.bmrUnit}>{t(language, 'nutrition.kcal_per_day')}</Text>
                 </View>
               </View>
               <Text style={s.bmrSub}>{t(language, 'nutrition.bmr_subtitle')}</Text>
