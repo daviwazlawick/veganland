@@ -43,6 +43,7 @@ import OnboardingV2Screen from '../v2/OnboardingV2Screen';
 import DietPlanScreen from '../v2/DietPlanScreen';
 import WorkoutScreen from '../v2/WorkoutScreen';
 import PlanScreen from '../v2/PlanScreen';
+import ProgressScreen from '../screens/ProgressScreen';
 import WalkthroughV2 from '../v2/WalkthroughV2';
 import { s2 } from '../v2/strings';
 import { PremiumIcon } from '../components/ui';
@@ -52,10 +53,11 @@ const Tab = createBottomTabNavigator();
 export { navigationRef };
 
 const TABS = {
-  Home:    { icon: 'home' },
-  Plan:    { icon: 'restaurant' },
-  Workout: { icon: 'barbell' },
-  Profile: { icon: 'person' },
+  Home:     { icon: 'home' },
+  Plan:     { icon: 'restaurant' },
+  Workout:  { icon: 'barbell' },
+  Progress: { icon: 'stats-chart' },
+  Profile:  { icon: 'person' },
 };
 
 function TabIcon({ name, focused }) {
@@ -144,6 +146,13 @@ function MainTabs() {
           ),
         }}
       />
+      {isNovaQI && (
+        <Tab.Screen
+          name="Progress"
+          component={ProgressScreen}
+          options={{ tabBarLabel: t(language, 'nav.progress') }}
+        />
+      )}
       {!isNovaQI && (
         <Tab.Screen
           name="Workout"
