@@ -1116,5 +1116,6 @@ export default {
     empty_scans: "Aucun produit scanné",
     no_data: "Pas encore de données",
     diary_link: "Journal et rapports détaillés",
+    records: "{{n}} nouveaux records cette semaine",
   },
 };

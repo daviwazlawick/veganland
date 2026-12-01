@@ -24,6 +24,7 @@ async function call(token, method, path, body) {
 export const v2GetFitness = token => call(token, 'GET', '/v2/fitness');
 export const v2SaveProfile = (token, profile, first = false) => call(token, 'PUT', '/v2/fitness/profile', { profile, first });
 export const v2GeneratePlan = (token, language) => call(token, 'POST', '/v2/fitness/plan', { language });
+export const v2WorkoutRecords = (token, from) => call(token, 'GET', `/v2/workout/records?from=${from}`);
 export const v2WorkoutState = (token, date) => call(token, 'GET', `/v2/workout/state?date=${date}`);
 export const v2ExerciseHistory = (token, key) => call(token, 'GET', `/v2/workout/history?exercise=${encodeURIComponent(key)}`);
 

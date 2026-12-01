@@ -2335,4 +2335,7 @@ Referência: `docs/UX_REDESIGN.md`. Só NovaQI (VeganLand deixou de ser produto)
 - **Lembrete local do 3º dia** (`scheduleDay3Reminder` em `notificationsService.native.js`): só agenda se a permissão já foi dada; cancela ao concluir o modo preciso. Não testado em aparelho real.
 - **`npm run lint:i18n`** (`scripts/check-i18n.mjs`): paridade das 6 línguas + texto solto em `<Text>` (`--strict` falha).
 - **Armadilha de build web:** o `.env` do projeto tem `EXPO_PUBLIC_API_URL` de veganland.app e **vence** as variáveis do shell; para um build web de produção usar um `.env.local` com `EXPO_PUBLIC_API_URL=https://novaqi.app` (e remover depois). O Metro em modo CI não vê alterações: reiniciar o servidor para testar.
-- **Pendentes do desenho:** modo sessão em ecrã inteiro no Treino, "recordes novos" no Progresso, divisão do EditPersonal em "Meu corpo"/Metas/Perfil.
+- **Modo sessão do Treino:** `WorkoutScreen` abre um `Modal` em ecrã inteiro (um exercício de cada vez, descanso, progresso, encerrar) a partir de "Começar treino".
+- **Recordes no Progresso:** `GET /v2/workout/records?from=YYYY-MM-DD` (código de servidor, **sem migração**; precisa de `git pull` + `pm2 restart` antes do OTA) conta exercícios cuja carga máxima desde `from` superou a anterior.
+- **EditPersonal por secções:** `EditPersonal { section: 'profile' | 'body' | 'goals' }` mostra e **só grava** essa secção (sem `section` = tudo, como antes). Eu › "Meu corpo" usa `body`; tocar no cartão do perfil usa `profile`.
+- **Ainda pendente:** meta de ≤15 telas até ao paywall (hoje ~28).

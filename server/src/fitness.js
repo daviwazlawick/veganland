@@ -611,6 +611,23 @@ export async function handleFitnessRoutes(req, res, { origin, sendJson, readJson
     return true;
   }
 
+  // GET /v2/workout/records?from=YYYY-MM-DD — quantos exercícios bateram o seu recorde de carga desde "from"
+  // (só conta exercícios que já tinham histórico antes de "from"; a primeira vez nunca é recorde).
+  if (req.method === 'GET' && path === '/v2/workout/records') {
+    const from = url.searchParams.get('from');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '')) { sendJson(res, 400, { error: 'from=YYYY-MM-DD required' }, origin); return true; }
+    const { rows } = await db.query(
+      `with recent as (
+         select exercise_key, max(weight_kg) m from workout_set_log
+         where user_id=$1 and local_date >= $2 and weight_kg is not null group by exercise_key),
+       prior as (
+         select exercise_key, max(weight_kg) m from workout_set_log
+         where user_id=$1 and local_date < $2 and weight_kg is not null group by exercise_key)
+       select count(*)::int n from recent r join prior p using (exercise_key) where r.m > p.m`, [userId, from]);
+    sendJson(res, 200, { count: rows[0]?.n || 0 }, origin);
+    return true;
+  }
+
   // GET /v2/workout/history?exercise=key — evolução de um exercício
   if (req.method === 'GET' && path === '/v2/workout/history') {
     const ex = url.searchParams.get('exercise');

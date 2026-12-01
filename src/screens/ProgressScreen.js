@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { effectiveStatus, STATUS_CONFIG } from '../utils/scanStatus';
 import ListRow, { ListGroup } from '../components/ListRow';
 import { usePlan } from '../v2/usePlan';
-import { v2WorkoutState, localDate } from '../v2/api';
+import { v2WorkoutState, v2WorkoutRecords, localDate } from '../v2/api';
 import { font } from '../theme/type';
 import { C } from '../theme/novaqi';
 
@@ -25,6 +25,7 @@ export default function ProgressScreen({ navigation }) {
   const [period, setPeriod] = useState('week');
   const [rows, setRows] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [records, setRecords] = useState(0);
   const days = period === 'week' ? 7 : 30;
 
   const dates = useMemo(() => {
@@ -37,6 +38,7 @@ export default function ProgressScreen({ navigation }) {
     if (!token) return;
     getReport(dates[0], dates[dates.length - 1]).then(r => setRows(Array.isArray(r?.rows) ? r.rows : Array.isArray(r) ? r : [])).catch(() => {});
     v2WorkoutState(token, localDate()).then(r => setSessions(r?.sessions || [])).catch(() => {});
+    v2WorkoutRecords(token, localDate(new Date(Date.now() - 6 * DAY_MS))).then(r => setRecords(Number(r?.count) || 0)).catch(() => setRecords(0));
   }, [token, dates[0], dates.length]));
 
   const perDay = useMemo(() => {
@@ -108,6 +110,7 @@ export default function ProgressScreen({ navigation }) {
             <Text style={s.lb}>{t(language, 'prog.workouts')}</Text>
             <Text style={s.big}>{planned ? t(language, 'prog.workouts_val', { done: doneWeek, total: planned }) : String(doneWeek)}</Text>
           </View>
+          {records > 0 ? <Text style={[s.lb, { marginTop: 4, color: C.deep }]}>{t(language, 'prog.records', { n: records })}</Text> : null}
         </View>
 
         <View style={s.card}>
