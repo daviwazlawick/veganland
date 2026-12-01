@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import BackArrow from '../components/BackArrow';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Dimensions, ActivityIndicator, Platform, TextInput, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -146,7 +147,7 @@ export default function ProfileSetupScreen({ navigation }) {
       <View style={styles.header}>
         {step > 1 && (
           <TouchableOpacity onPress={() => setStep(s => s - 1)} style={styles.backBtn}>
-            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
+            <BackArrow textStyle={styles.backText} />
           </TouchableOpacity>
         )}
         <View style={styles.stepTrack}>

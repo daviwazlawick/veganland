@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import BackArrow from '../components/BackArrow';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Share, Clipboard, TextInput, Alert } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -77,7 +78,7 @@ export default function ReferralScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backBtnText)?.color || '#17221B'} />
+          <BackArrow textStyle={styles.backBtnText} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(language, 'referral.title')}</Text>
         <View style={{ width: 44 }} />

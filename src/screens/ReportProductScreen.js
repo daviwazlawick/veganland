@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BackArrow from '../components/BackArrow';
 import { Ionicons } from '@expo/vector-icons';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
@@ -132,7 +133,7 @@ export default function ReportProductScreen({ navigation, route }) {
       >
         <View style={s.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn}>
-            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.headerBtnTxt)?.color || '#17221B'} />
+            <BackArrow textStyle={s.headerBtnTxt} />
           </TouchableOpacity>
           <Text
             style={s.headerTitle}

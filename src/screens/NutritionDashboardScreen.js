@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import BackArrow from '../components/BackArrow';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, TextInput, Modal, KeyboardAvoidingView, Keyboard, Platform, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -408,7 +409,7 @@ function ReportView({ loading, loaded, rows, entries, exerciseHistory, goals, la
                   <Text style={s.dayWaterLabel}><Ionicons name="water-outline" size={12} color="#06B6D4" /> {t(language, 'nutrition.water')}</Text>
                   {onAddWater && (
                     <View style={s.dayWaterBtns}>
-                      {WATER_PRESETS_ML.map(ml => (
+                      {(Brand.id === 'novaqi' ? WATER_PRESETS_ML : [150, 250, 330, 500]).map(ml => (
                         <TouchableOpacity key={ml} style={s.dayWaterBtn} onPress={() => onAddWater(ml, date)} activeOpacity={0.75}>
                           <Text style={s.dayWaterBtnText}>+{ml}</Text>
                         </TouchableOpacity>
@@ -831,7 +832,7 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
       ) : (
       <View style={s.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.backBtnText)?.color || '#17221B'} />
+          <BackArrow textStyle={s.backBtnText} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>
           {period === 'today'
@@ -1010,7 +1011,17 @@ export default function NutritionDashboardScreen({ navigation, route, progress }
                 <Text style={s.waterLabel}><Ionicons name="water-outline" size={14} color="#06B6D4" /> {t(language, 'nutrition.water')}</Text>
                 <Text style={s.waterValue}>{Math.round(todayTotals.water_ml || 0)} <Text style={s.waterUnit}>ml</Text></Text>
               </View>
-              <WaterPicker language={language} onPick={logWater} disabled={loggingWater} variant="inline" />
+              {Brand.id === 'novaqi' ? (
+                <WaterPicker language={language} onPick={logWater} disabled={loggingWater} variant="inline" />
+              ) : (
+                <View style={s.waterBtns}>
+                  {[150, 250, 330, 500].map(ml => (
+                    <TouchableOpacity key={ml} style={s.waterBtn} onPress={() => logWater(ml)} disabled={loggingWater} activeOpacity={0.75}>
+                      <Text style={s.waterBtnText}>+{ml}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
               {waterEntries.length > 0 && (
                 <View style={s.waterEntries}>
                   {waterEntries.map(e => (
@@ -1265,6 +1276,9 @@ const s = StyleSheet.create({
   weightValue: { fontSize: 22, fontWeight: '800', color: Colors.navy },
   weightAddBtn: { backgroundColor: Colors.navy, borderRadius: 14, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   weightAddText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  waterBtns: { flexDirection: 'row', gap: 8 },
+  waterBtn: { flex: 1, backgroundColor: '#EFF6FF', borderRadius: 10, paddingVertical: 10, alignItems: 'center', borderWidth: 1, borderColor: '#BFDBFE' },
+  waterBtnText: { fontSize: 13, fontWeight: '700', color: '#2563EB' },
   waterCard: { backgroundColor: '#fff', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#E5E7EB', gap: 10 },
   waterTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   waterLabel: { fontSize: 14, fontWeight: '700', color: Colors.navy },

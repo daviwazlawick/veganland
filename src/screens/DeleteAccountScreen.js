@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BackArrow from '../components/BackArrow';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -33,7 +34,7 @@ export default function DeleteAccountScreen({ navigation }) {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
+          <BackArrow textStyle={styles.backText} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(language, 'delete_account.title')}</Text>
         <View style={{ width: 44 }} />

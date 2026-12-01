@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import BackArrow from '../components/BackArrow';
 import { Ionicons } from '@expo/vector-icons';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -91,7 +92,7 @@ export default function NutritionGoalsScreen({ navigation, route }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backBtnText)?.color || '#17221B'} />
+          <BackArrow textStyle={styles.backBtnText} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t(language, 'nutrition.goals_title')}</Text>
         <View style={{ width: 44 }} />

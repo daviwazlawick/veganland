@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import BackArrow from '../components/BackArrow';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert,
   ActivityIndicator, Image, Platform, Modal, TextInput,
@@ -375,7 +376,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
           onPress={() => fromWalkthroughStep ? navigation.navigate('Walkthrough') : navigation.goBack()}
           style={s.backBtn}
         >
-          <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(s.backBtnText)?.color || '#17221B'} />
+          <BackArrow textStyle={s.backBtnText} />
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={s.headerTitle}>{t(language, 'nutrition.plate_title')}</Text>

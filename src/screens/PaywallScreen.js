@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import BackArrow from '../components/BackArrow';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Platform, Linking } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -266,7 +267,7 @@ export default function PaywallScreen({ navigation, route }) {
           <View style={styles.backBtn} />
         ) : (
           <TouchableOpacity onPress={handleClose} style={styles.backBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Ionicons name="chevron-back" size={24} color={StyleSheet.flatten(styles.backText)?.color || '#17221B'} />
+            <BackArrow textStyle={styles.backText} />
           </TouchableOpacity>
         )}
         <Text style={styles.headerTitle}>{t(language, 'plans.title')}</Text>
