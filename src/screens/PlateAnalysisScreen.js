@@ -119,14 +119,23 @@ export default function PlateAnalysisScreen({ navigation, route }) {
   // Sample plate for the walkthrough's "see a demo" fallback — no camera, no API call.
   useEffect(() => {
     if (!useSample) return;
+    const N = {
+      pt: ['Tofu frito', 'Milho', 'Abacate', 'Repolho roxo'],
+      en: ['Fried tofu', 'Sweet corn', 'Avocado', 'Red cabbage'],
+      es: ['Tofu frito', 'Maíz', 'Aguacate', 'Col lombarda'],
+      fr: ['Tofu frit', 'Maïs', 'Avocat', 'Chou rouge'],
+      de: ['Gebratener Tofu', 'Mais', 'Avocado', 'Rotkohl'],
+      it: ['Tofu fritto', 'Mais', 'Avocado', 'Cavolo rosso'],
+    }[language] || ['Fried tofu', 'Sweet corn', 'Avocado', 'Red cabbage'];
     const sampleItems = [
-      { name: 'Grilled chicken', grams: '150', calories_kcal: '246', protein_g: '46', fat_g: '6', carbs_g: '0' },
-      { name: 'White rice',      grams: '150', calories_kcal: '195', protein_g: '4',  fat_g: '0.4', carbs_g: '43' },
-      { name: 'Broccoli',        grams: '100', calories_kcal: '34',  protein_g: '2.8', fat_g: '0.4', carbs_g: '7' },
+      { name: N[0], grams: '100', calories_kcal: '190', protein_g: '17',  fat_g: '12',  carbs_g: '4' },
+      { name: N[1], grams: '80',  calories_kcal: '70',  protein_g: '2.5', fat_g: '1',   carbs_g: '15' },
+      { name: N[2], grams: '50',  calories_kcal: '80',  protein_g: '1',   fat_g: '7.5', carbs_g: '4.3' },
+      { name: N[3], grams: '40',  calories_kcal: '11',  protein_g: '0.5', fat_g: '0',   carbs_g: '2.5' },
     ];
     setResult({ items: sampleItems, sample: true });
     setImage('sample');
-  }, [useSample]);
+  }, [useSample, language]);
 
   function updateNameAndSuggest(text) {
     setEditDraft(d => ({ ...d, name: text }));
@@ -450,7 +459,7 @@ export default function PlateAnalysisScreen({ navigation, route }) {
         ) : (
           <>
             <View style={s.imageCard}>
-              <Image source={{ uri: image }} style={s.previewImage} resizeMode="cover" />
+              <Image source={image === 'sample' ? require('../../assets/novaqi/sample-plate.jpg') : { uri: image }} style={s.previewImage} resizeMode="cover" />
               <TouchableOpacity style={s.retakeBtn} onPress={() => { setImage(null); setResult(null); setEditableItems([]); }}>
                 <Text style={s.retakeBtnText}>↩ {t(language, 'nutrition.plate_retake')}</Text>
               </TouchableOpacity>
