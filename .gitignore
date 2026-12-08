@@ -51,3 +51,6 @@ eas.json
 uploads/
 test-data/
 server/src/__pycache__/
+
+# material de marketing (vídeos pesados, não pertence ao repo)
+marketing/
