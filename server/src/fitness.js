@@ -114,19 +114,47 @@ function extractJson(text) {
 // Chama a Anthropic forçando a resposta por tool use: o modelo CHAMA a ferramenta com o input
 // no schema que nós definimos. A API valida o JSON contra o schema antes de devolver, então
 // nunca vem malformado. Dá retry em modelos alternativos antes de desistir.
+// HTTP-level retry for transient Anthropic failures (429 / 5xx / 529 /
+// network). Separate from model fallback below: we exhaust retries on the
+// primary model first, then fall through to the cheaper fallbacks. Without
+// this, one overloaded response from the primary model dropped us straight
+// into the rule-based fallback and sometimes surfaced "Couldn't build it
+// right now" to the user.
+const FITNESS_RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
+const FITNESS_MAX_ATTEMPTS = 3;
+const FITNESS_BACKOFF_MS = [600, 1500];
+
 async function callClaudeTool(prompt, maxTokens, tool) {
   if (!ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not configured');
   const models = [MODEL_PLAN, ...MODEL_FALLBACKS];
   let lastErr;
   for (const model of models) {
     try {
-      return await callClaudeToolOnce(prompt, maxTokens, tool, model);
+      return await callClaudeToolWithRetry(prompt, maxTokens, tool, model);
     } catch (e) {
       lastErr = e;
       console.warn(`[fitness] model ${model} falhou: ${e.message}`);
     }
   }
   throw lastErr || new Error('all models failed');
+}
+
+async function callClaudeToolWithRetry(prompt, maxTokens, tool, model) {
+  let lastErr;
+  for (let attempt = 0; attempt < FITNESS_MAX_ATTEMPTS; attempt++) {
+    try {
+      return await callClaudeToolOnce(prompt, maxTokens, tool, model);
+    } catch (e) {
+      lastErr = e;
+      const retryable =
+        (e.status && FITNESS_RETRYABLE_STATUS.has(e.status)) ||
+        (!e.status && /fetch|network|ECONN|ETIMEDOUT/i.test(e.message || ''));
+      if (!retryable || attempt === FITNESS_MAX_ATTEMPTS - 1) throw e;
+      console.warn(`[fitness] ${model} transient ${e.status || 'net'} — retry ${attempt + 1}/${FITNESS_MAX_ATTEMPTS}`);
+      await new Promise(r => setTimeout(r, FITNESS_BACKOFF_MS[attempt]));
+    }
+  }
+  throw lastErr || new Error('retries exhausted');
 }
 
 async function callClaudeToolOnce(prompt, maxTokens, tool, model) {
@@ -144,7 +172,9 @@ async function callClaudeToolOnce(prompt, maxTokens, tool, model) {
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `Anthropic API error ${response.status}`);
+    const e = new Error(err?.error?.message || `Anthropic API error ${response.status}`);
+    e.status = response.status;
+    throw e;
   }
   const data = await response.json();
   const usage = data.usage || { input_tokens: 0, output_tokens: 0 };
