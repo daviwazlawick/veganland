@@ -188,34 +188,102 @@ function formatOffContext(product, language) {
   return lines.join('\n') + '\n';
 }
 
+// Scans were silently failing ~10% of the time on transient Anthropic
+// errors (overloaded/529, 5xx, network blips) and on the occasional
+// malformed-JSON response. One scan = one trial-funnel chance, so
+// callers retry here with backoff before giving up.
+const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
+const MAX_ATTEMPTS = 3;
+const BACKOFF_MS = [600, 1500];
+
 async function callClaude(content, maxTokens = 1024, model = MODEL_ANALYSIS) {
   if (!hasAnthropicApiKey()) {
     throw new Error('ANTHROPIC_API_KEY is not configured');
   }
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      messages: [{ role: 'user', content }],
-    }),
-  });
+  let lastErr = null;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          messages: [{ role: 'user', content }],
+        }),
+      });
 
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `Anthropic API error ${response.status}`);
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        const msg = errBody?.error?.message || `Anthropic API error ${response.status}`;
+        const retryable = RETRYABLE_STATUS.has(response.status);
+        lastErr = new Error(msg);
+        lastErr.status = response.status;
+        if (!retryable || attempt === MAX_ATTEMPTS - 1) throw lastErr;
+        console.warn(`[claude] ${model} ${response.status} ${msg} — retrying (${attempt + 1}/${MAX_ATTEMPTS})`);
+        await new Promise(r => setTimeout(r, BACKOFF_MS[attempt]));
+        continue;
+      }
+
+      const data = await response.json();
+      const usage = data.usage || { input_tokens: 0, output_tokens: 0 };
+      logApiUsage(model, usage.input_tokens, usage.output_tokens).catch(() => {});
+      return data.content?.[0]?.text || '';
+    } catch (e) {
+      lastErr = e;
+      const isNetwork = !e.status && (e.name === 'TypeError' || /fetch|network|ECONN|ETIMEDOUT/i.test(e.message || ''));
+      if (!isNetwork || attempt === MAX_ATTEMPTS - 1) throw e;
+      console.warn(`[claude] ${model} network error ${e.message} — retrying (${attempt + 1}/${MAX_ATTEMPTS})`);
+      await new Promise(r => setTimeout(r, BACKOFF_MS[attempt]));
+    }
   }
+  throw lastErr || new Error('Anthropic API failed');
+}
 
-  const data = await response.json();
-  const usage = data.usage || { input_tokens: 0, output_tokens: 0 };
-  logApiUsage(model, usage.input_tokens, usage.output_tokens).catch(() => {});
-  return data.content?.[0]?.text || '';
+// Wrapper for callers that expect JSON: retries once if Claude returns a
+// malformed response (cuts off, extra prose, bad quote). Separate from the
+// HTTP-retry loop above because the response is a 200 — we only know it's
+// broken after parse.
+//
+// Also provides a model-level fallback: if the primary model (Sonnet) fails
+// even after HTTP retries + JSON retry — e.g. the specific model is
+// overloaded/degraded — we try the cheaper inspection model (Haiku) as a
+// last resort. Better to return a slightly less nuanced answer than to
+// throw a user-visible error.
+async function callClaudeJson(content, maxTokens, model) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const text = await callClaude(content, maxTokens, model);
+    try {
+      return { text, parsed: extractJson(text) };
+    } catch (e) {
+      if (attempt === 0) {
+        console.warn(`[claude] ${model} malformed JSON — retrying once`);
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+async function callClaudeJsonWithFallback(content, maxTokens, model) {
+  try {
+    return await callClaudeJson(content, maxTokens, model);
+  } catch (primaryErr) {
+    if (model === MODEL_INSPECTION) throw primaryErr;
+    console.warn(`[claude] ${model} failed after retries (${primaryErr.message}) — falling back to ${MODEL_INSPECTION}`);
+    try {
+      const out = await callClaudeJson(content, maxTokens, MODEL_INSPECTION);
+      return { ...out, fallback: true };
+    } catch (fallbackErr) {
+      console.warn(`[claude] fallback ${MODEL_INSPECTION} also failed: ${fallbackErr.message}`);
+      throw primaryErr;
+    }
+  }
 }
 
 function buildImageInspectionPrompt(language) {
@@ -416,7 +484,7 @@ export async function inspectProductImage(imageBase64, language, mediaType = 'im
   const { data, type } = stripDataUri(imageBase64);
   imageBase64 = data;
   mediaType = type || detectMediaType(imageBase64);
-  const text = await callClaude([
+  const content = [
     {
       type: 'image',
       source: {
@@ -429,9 +497,9 @@ export async function inspectProductImage(imageBase64, language, mediaType = 'im
       type: 'text',
       text: buildImageInspectionPrompt(language),
     },
-  ], 1024, MODEL_INSPECTION);
-
-  return extractJson(text);
+  ];
+  const { parsed } = await callClaudeJson(content, 1024, MODEL_INSPECTION);
+  return parsed;
 }
 
 function buildNeutralEvaluationPrompt(ingredientsText, product, language, source, productType) {
@@ -690,11 +758,10 @@ Respond ONLY with valid JSON:
 }
 
 export async function analyzeNonFoodByKnowledge(product, language, productType) {
-  const text = await callClaude([
+  const { parsed } = await callClaudeJsonWithFallback([
     { type: 'text', text: buildNonFoodKnowledgeNeutralPrompt(product, language, productType) },
-  ]);
-
-  return extractJson(text);
+  ], 1024, MODEL_ANALYSIS);
+  return parsed;
 }
 
 function buildFreshProduceNeutralPrompt(product, language) {
@@ -803,33 +870,30 @@ Respond ONLY with valid JSON:
 }
 
 export async function analyzeFreshProduce(product, language) {
-  const text = await callClaude([
+  const { parsed } = await callClaudeJsonWithFallback([
     { type: 'text', text: buildFreshProduceNeutralPrompt(product, language) },
-  ]);
-
-  return extractJson(text);
+  ], 1024, MODEL_ANALYSIS);
+  return parsed;
 }
 
 export async function analyzeIngredients(ingredientsText, product, language, source, productType = 'processed_food') {
-  const text = await callClaude([
+  const { parsed } = await callClaudeJsonWithFallback([
     {
       type: 'text',
       text: buildNeutralEvaluationPrompt(ingredientsText, product, language, source, productType),
     },
-  ]);
-
-  return extractJson(text);
+  ], 1024, MODEL_ANALYSIS);
+  return parsed;
 }
 
 export async function evaluateProductIngredients(ingredientsText, product, profile, language, source, productType = 'processed_food') {
-  const text = await callClaude([
+  const { parsed } = await callClaudeJsonWithFallback([
     {
       type: 'text',
       text: buildEvaluationPrompt(ingredientsText, product, profile, language, source, productType),
     },
-  ]);
-
-  return extractJson(text);
+  ], 1024, MODEL_ANALYSIS);
+  return parsed;
 }
 
 function buildKnowledgePrompt(product, profile, language) {
@@ -970,14 +1034,13 @@ Respond ONLY with valid JSON:
 }
 
 export async function analyzeProductByKnowledge(product, profile, language) {
-  const text = await callClaude([
+  const { parsed } = await callClaudeJsonWithFallback([
     {
       type: 'text',
       text: buildKnowledgePrompt(product, profile, language),
     },
-  ]);
-
-  return extractJson(text);
+  ], 1024, MODEL_ANALYSIS);
+  return parsed;
 }
 
 export function buildInvalidImageResult(language) {
@@ -1161,9 +1224,8 @@ Rules:
     { type: 'text', text: prompt },
   ];
 
-  const text = await callClaude(content, 1600, MODEL_ANALYSIS);
   try {
-    const parsed = extractJson(text);
+    const { parsed } = await callClaudeJsonWithFallback(content, 1600, MODEL_ANALYSIS);
     const items = Array.isArray(parsed.items) ? parsed.items : [];
     const total = items.reduce((acc, item) => ({
       calories_kcal: acc.calories_kcal + (Number(item.calories_kcal) || 0),

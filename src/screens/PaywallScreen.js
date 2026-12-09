@@ -293,6 +293,19 @@ export default function PaywallScreen({ navigation, route }) {
           ))}
         </View>
 
+        <View style={styles.includedCard}>
+          <Text style={styles.includedTitle}>{t(language, 'plans.included_title')}</Text>
+          {['included_body', 'included_measurements', 'included_nutrition', 'included_gym'].map(key => (
+            <View key={key} style={styles.includedRow}>
+              <Ionicons name="checkmark-circle" size={16} color={Colors.safe} />
+              <Text style={styles.includedText}>{t(language, `plans.${key}`)}</Text>
+            </View>
+          ))}
+          <View style={styles.includedDivider} />
+          <Text style={styles.includedDiffTitle}>{t(language, 'plans.diff_title')}</Text>
+          <Text style={styles.includedDiffBody}>{t(language, 'plans.diff_body')}</Text>
+        </View>
+
         {PLANS.map(plan => {
           const isCurrent = plan.id === currentPlan;
           const isSel = selected === plan.id;
@@ -393,6 +406,18 @@ export default function PaywallScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: 16 + insets.bottom }]}>
+        {hasTrial(selected) && (
+          <View style={styles.ctaTrustRow}>
+            <View style={styles.ctaTrustItem}>
+              <Ionicons name="shield-checkmark" size={14} color={Colors.safe} />
+              <Text style={styles.ctaTrustText}>{t(language, 'plans.cta_trust_no_charge')}</Text>
+            </View>
+            <View style={styles.ctaTrustItem}>
+              <Ionicons name="close-circle-outline" size={14} color={Colors.safe} />
+              <Text style={styles.ctaTrustText}>{t(language, 'plans.cta_trust_cancel')}</Text>
+            </View>
+          </View>
+        )}
         <TouchableOpacity
           style={[styles.btn, (purchasing || restoring) && styles.btnDisabled]}
           onPress={() => handleSelect(PLANS.find(p => p.id === selected) || PLANS[0])}
@@ -569,5 +594,69 @@ const styles = StyleSheet.create({
   trialDisclosure: {
     fontSize: 11, color: Colors.textMuted, textAlign: 'center',
     marginTop: 8, paddingHorizontal: 8, lineHeight: 15,
+  },
+  ctaTrustRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+    marginBottom: 10,
+    flexWrap: 'wrap',
+  },
+  ctaTrustItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  ctaTrustText: {
+    fontSize: 12,
+    color: Colors.text,
+    fontWeight: '700',
+  },
+  includedCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  includedTitle: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: Colors.text,
+    marginBottom: 10,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+  },
+  includedRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginBottom: 6,
+  },
+  includedText: {
+    flex: 1,
+    fontSize: 14,
+    color: Colors.text,
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  includedDivider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    marginVertical: 12,
+  },
+  includedDiffTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: Colors.text,
+    marginBottom: 6,
+  },
+  includedDiffBody: {
+    fontSize: 13,
+    color: Colors.textLight,
+    fontWeight: '500',
+    lineHeight: 18,
   },
 });

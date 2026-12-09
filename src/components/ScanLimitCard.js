@@ -1,13 +1,16 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { t } from '../i18n';
 import { Colors } from '../constants/colors';
 import Brand from '../brand';
 import { logFunnelEvent } from '../services/funnelService';
 
 const isNovaQI = Brand.id === 'novaqi';
-const FREE_LIMIT = 7;
+// Plan limits mirror server/src/db.js SCAN_LIMITS. Null-tier shows the
+// "pick a plan" copy; legacy free shows 7; starter/premium show their cap.
+const PLAN_LIMITS = { free: 7, starter: 30, premium: 100 };
 
 // Full-screen overlay shown when a free user hits the monthly scan limit.
 // Two CTAs: primary Upgrade → Paywall, secondary Log manually →
@@ -15,9 +18,13 @@ const FREE_LIMIT = 7;
 // we can split scan-limit-from-product vs from-plate later.
 export default function ScanLimitCard({ navigation, source, token, onDismiss }) {
   const { language } = useApp();
+  const { user } = useAuth();
+  const userType = user?.user_type ?? null;
+  const planLimit = userType && userType in PLAN_LIMITS ? PLAN_LIMITS[userType] : null;
+  const isNullTier = userType === null;
 
   useEffect(() => {
-    logFunnelEvent('scan_limit_shown', { source }, token);
+    logFunnelEvent('scan_limit_shown', { source, user_type: userType }, token);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -36,7 +43,9 @@ export default function ScanLimitCard({ navigation, source, token, onDismiss }) 
     <View style={styles.overlay}>
       <View style={styles.card}>
         <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-          {t(language, 'limits.limit_reached_title', { limit: FREE_LIMIT })}
+          {isNullTier
+            ? t(language, 'limits.pick_plan_title')
+            : t(language, 'limits.limit_reached_title', { limit: planLimit ?? 0 })}
         </Text>
         <Text style={styles.body}>
           {t(language, 'limits.log_manually_hint')}

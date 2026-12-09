@@ -4,7 +4,7 @@ import { sendPushMessages } from './water-notif.js';
 
 const ONBOARDING_PAYWALL_SOURCES = [
   'walkthrough_done', 'onboarding_post_scan', 'demo_skip', 'v2_plan',
-  'onboarding', 'tour_done',
+  'onboarding', 'tour_done', 'signup',
 ];
 
 const CAMPAIGNS = [

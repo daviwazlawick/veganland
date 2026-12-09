@@ -32,7 +32,7 @@ const DISCLAIMER_BLOCKS = [
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
-  const { language, setLanguage } = useApp();
+  const { language, setLanguage, acceptDisclaimer } = useApp();
   const { pendingCode, clearPendingCode, isValidShape, scanClipboard, readClipboardNow } = useReferral();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
@@ -88,6 +88,10 @@ export default function RegisterScreen({ navigation }) {
     try {
       const codeToSend = referralCode && isValidShape(referralCode) ? referralCode.toUpperCase() : null;
       await register(email.trim(), password, DISCLAIMER_VERSION, codeToSend);
+      // Disclaimer was accepted + persisted inside Step 2 (same checkbox
+      // the server received as disclaimer_version). Mark it locally so
+      // AppNavigator skips DisclaimerScreen on first boot after signup.
+      await acceptDisclaimer();
       if (codeToSend) await clearPendingCode();
     } catch (e) {
       if (e.code === 'EMAIL_CONFIRMATION_REQUIRED') {
@@ -339,7 +343,10 @@ export default function RegisterScreen({ navigation }) {
               disclaimerVersion={DISCLAIMER_VERSION}
               referralCode={referralCode && referralCode.length === 6 ? referralCode : null}
               onError={(msg) => setError(msg)}
-              onSuccess={() => { if (referralCode && referralCode.length === 6) clearPendingCode(); }}
+              onSuccess={() => {
+                acceptDisclaimer().catch(() => {});
+                if (referralCode && referralCode.length === 6) clearPendingCode();
+              }}
             />
             <Text style={styles.socialTermsHint}>{t(language, 'auth.social_terms_hint')}</Text>
           </View>
